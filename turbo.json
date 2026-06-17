@@ -2,8 +2,10 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "stream",
   "tasks": {
-    "clean": {
-      "dependsOn": ["^prebuild"]
+    "start": {
+      "dependsOn": ["^start"],
+      "cache": false,
+      "outputs": ["dist/**"]
     },
     "build": {
       "dependsOn": ["^build"],

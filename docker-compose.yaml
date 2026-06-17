@@ -1,0 +1,24 @@
+services:
+  worker-olts:
+    build:
+      context: .
+      dockerfile: apps/worker-olts/Dockerfile
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 100M
+          cpus: 0.5
+
+  worker-bras:
+    build:
+      context: .
+      dockerfile: apps/worker-bras/Dockerfile
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 100M
+          cpus: 0.5
