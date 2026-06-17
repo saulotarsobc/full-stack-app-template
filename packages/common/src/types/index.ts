@@ -1,1 +1,1 @@
-export * from "./Queue.type";
+export type Queue = "olt.provsion" | "olt.deprovision" | "olt.reboot";
