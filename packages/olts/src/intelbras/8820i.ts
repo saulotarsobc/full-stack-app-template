@@ -5,6 +5,26 @@ export type Intelbras8820iProtocol = "ssh" | "telnet";
 
 export type Intelbras8820iGponOnu = { gpon: number; onu: number };
 
+export type GponOnuStatus = {
+  onu: number;
+  serialNumber: string;
+  operStatus: string;
+  omciConfigStatus: string;
+  onuRxPowerdBm: number;
+  onuTxPowerdBm: number;
+  oltRxPowerdBm: number;
+  oltTxPowerdBm: number;
+  distanceKm: number;
+  gponOnuStatus: string;
+  uptime: string;
+  auto: boolean;
+  voltageV: number;
+  biasCurrentmA: number;
+  temperatureC: number;
+  lanPortStatus: string;
+  lanPortSpeed: string;
+};
+
 export type Intelbras8820iConfig = {
   ip: string;
   port: number;
@@ -128,7 +148,61 @@ export class Intelbras8820i {
    * @param data.onu ONU number.
    * @returns ONU status.
    */
-  async getStatusByGponOnu(data: Intelbras8820iGponOnu): Promise<string> {
-    return this.exec(`onu status gpon ${data.gpon} onu ${data.onu} details`);
+  async getStatusByGponOnu(data: Intelbras8820iGponOnu): Promise<GponOnuStatus> {
+    const raw = await this.exec(`onu status gpon ${data.gpon} onu ${data.onu} details`);
+    return this.parseGponOnuStatus(raw);
+  }
+
+  private parseDbm(value: string): number {
+    return parseFloat(value.replace(/\s*dBm\s*/i, "")) || 0;
+  }
+
+  private getColumnRanges(separatorLine: string): { start: number; end: number }[] {
+    const ranges: { start: number; end: number }[] = [];
+    const re = /={3,}/g;
+    let match: RegExpExecArray | null;
+
+    while ((match = re.exec(separatorLine)) !== null) {
+      ranges.push({ start: match.index, end: match.index + match[0].length });
+    }
+
+    return ranges;
+  }
+
+  private parseGponOnuStatus(raw: string): GponOnuStatus {
+    const lines = raw.split("\n").map((l) => l.trimEnd());
+
+    const sepIdx = lines.findIndex((l) => /^={3}/.test(l));
+    if (sepIdx < 0) throw new Error("Could not find separator line in OLT output");
+
+    const ranges = this.getColumnRanges(lines[sepIdx]);
+
+    const dataLines = lines.slice(sepIdx + 1).filter((l) => l.trim() !== "");
+    if (dataLines.length === 0) throw new Error("No ONU data in OLT output");
+
+    const col = (line: string, idx: number) =>
+      line.slice(ranges[idx].start, ranges[idx].end).trim();
+
+    const row = dataLines[0];
+
+    return {
+      onu: parseInt(col(row, 0)),
+      serialNumber: col(row, 1),
+      operStatus: col(row, 2),
+      omciConfigStatus: col(row, 3),
+      onuRxPowerdBm: this.parseDbm(col(row, 4)),
+      onuTxPowerdBm: this.parseDbm(col(row, 5)),
+      oltRxPowerdBm: this.parseDbm(col(row, 6)),
+      oltTxPowerdBm: this.parseDbm(col(row, 7)),
+      distanceKm: parseFloat(col(row, 8)) || 0,
+      gponOnuStatus: col(row, 9),
+      uptime: col(row, 10),
+      auto: col(row, 11).toLowerCase() === "yes",
+      voltageV: parseFloat(col(row, 12)) || 0,
+      biasCurrentmA: parseFloat(col(row, 13)) || 0,
+      temperatureC: parseFloat(col(row, 14)) || 0,
+      lanPortStatus: col(row, 15),
+      lanPortSpeed: col(row, 16),
+    };
   }
 }
