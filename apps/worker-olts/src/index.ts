@@ -1,5 +1,5 @@
 import type { Queue } from "@isp-workers/common";
-import { Intelbras8820i } from "@isp-workers/olts";
+import { Intelbras4840e, Intelbras8820i } from "@isp-workers/olts";
 
 async function main() {
   const queue: Queue = "olt.provsion";
@@ -18,6 +18,19 @@ async function main() {
 
   const whitelist = intelbras8820i.getWhitelist();
   console.log({ whitelist });
+
+  const intelbras4840e = new Intelbras4840e({
+    ip: "192.168.1.101",
+    port: 2223,
+    user: "admin",
+    password: "123456",
+  });
+
+  const connected4840e = intelbras4840e.connect();
+  console.log({ connected4840e });
+
+  const whitelist4840e = intelbras4840e.getWhitelist();
+  console.log({ whitelist4840e });
 }
 
 while (true) {
