@@ -1,0 +1,13 @@
+{
+  "name": "@isp-workers/olts",
+  "version": "0.0.1",
+  "scripts": {
+    "build": "tsc"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}
