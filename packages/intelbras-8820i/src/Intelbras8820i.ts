@@ -2,6 +2,8 @@ import { Client } from "ssh2";
 import { Telnet } from "telnet-client";
 import {
   Intelbras8820iConfig,
+  Intelbras8820iFileShow,
+  Intelbras8820iFileShowItem,
   Intelbras8820iGponOnu,
   Intelbras8820iGponOnuStatus,
   Intelbras8820iGponPort,
@@ -263,5 +265,36 @@ export class Intelbras8820i {
         rxPowerdBm: parseOptional(col(line, 5), "dBm"),
         endOfLifeStatus: col(line, 6),
       }));
+  }
+
+  public async getFileShow(): Promise<Intelbras8820iFileShow> {
+    const raw = await this.exec("file show");
+    return this.parseFileShow(raw);
+  }
+
+  private parseFileShow(raw: string): Intelbras8820iFileShow {
+    const lines = raw.split("\n").map((l) => l.trimEnd());
+
+    const sepIdx = lines.findIndex((l) => /^={3}/.test(l));
+    if (sepIdx < 0) throw new Error("Could not find separator line in OLT output");
+
+    const ranges = this.getColumnRanges(lines[sepIdx]);
+    const col = (line: string, idx: number) =>
+      line.slice(ranges[idx].start, ranges[idx].end).trim();
+
+    const files = lines
+      .slice(sepIdx + 1)
+      .filter((l) => /^\S/.test(l) && !l.startsWith("Free"))
+      .map<Intelbras8820iFileShowItem>((line) => ({
+        filename: col(line, 0),
+        sizeKb: parseInt(col(line, 1)) || 0,
+        date: col(line, 2),
+      }));
+
+    const freeSpaceLine = lines.find((l) => l.startsWith("Free space on disk"));
+    const freeSpaceMatch = freeSpaceLine?.match(/:\s*(\d+)/);
+    const freeSpaceKb = freeSpaceMatch ? parseInt(freeSpaceMatch[1]) : 0;
+
+    return { files, freeSpaceKb };
   }
 }

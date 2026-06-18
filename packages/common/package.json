@@ -1,5 +1,5 @@
 {
-  "name": "@isp-workers/common",
+  "name": "@syntor-isp/common",
   "version": "0.0.1",
   "exports": {
     ".": "./src/index.ts"

@@ -46,6 +46,17 @@ export type Intelbras8820iGponPort = {
   endOfLifeStatus: string;
 };
 
+export type Intelbras8820iFileShowItem = {
+  filename: string;
+  sizeKb: number;
+  date: string;
+};
+
+export type Intelbras8820iFileShow = {
+  files: Intelbras8820iFileShowItem[];
+  freeSpaceKb: number;
+};
+
 export type Intelbras8820iOnuInventoryItem = {
   gpon: number;
   onu: number;

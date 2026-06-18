@@ -1,4 +1,4 @@
-import { Intelbras8820i } from "@isp-workers/intelbras-8820i";
+import { Intelbras8820i } from "@syntor-isp/intelbras-8820i";
 
 async function main() {
   const olt = new Intelbras8820i({
@@ -64,11 +64,11 @@ async function main() {
   //   .then((inventory) => console.log(inventory))
   //   .catch((err) => console.error("Failed to get inventory", err));
 
-  console.log("\n=== Get OLT show port");
-  await olt
-    .getOltShowPort()
-    .then((port) => console.log(port))
-    .catch((err) => console.error("Failed to get port", err));
+  // console.log("\n=== Get OLT show port");
+  // await olt
+  //   .getOltShowPort()
+  //   .then((port) => console.log(port))
+  //   .catch((err) => console.error("Failed to get port", err));
 
   console.log("\n=== Disconnecting...");
   await olt

@@ -13,7 +13,7 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@isp-workers/common": "*",
-    "@isp-workers/intelbras-8820i": "*"
+    "@syntor-isp/common": "*",
+    "@syntor-isp/intelbras-8820i": "*"
   }
 }
