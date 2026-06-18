@@ -66,7 +66,7 @@ export class Intelbras8820i {
       username: this.user,
       password: this.password,
       shellPrompt: /[$#>]\s*$/,
-      timeout: 10000,
+      timeout: this.timeout,
     });
 
     this.telnetClient = client;
