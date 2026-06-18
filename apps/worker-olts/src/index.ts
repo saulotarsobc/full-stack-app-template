@@ -7,6 +7,7 @@ async function main() {
     user: "admin",
     password: "10l15p130A@",
     protocol: "telnet",
+    timeout: 10000,
   });
 
   console.log("\n=== Connecting...");
@@ -39,17 +40,17 @@ async function main() {
   //   .then((result) => console.log(result))
   //   .catch(() => console.error("Failed to run command"));
 
-  console.log("\n=== Running command: `onu show refresh`");
-  await olt
-    .onuShowRefresh()
-    .then((result) => console.log(result))
-    .catch(() => console.error("Failed to run command"));
+  // console.log("\n=== Running command: `onu show refresh`");
+  // await olt
+  //   .onuShowRefresh()
+  //   .then((result) => console.log(result))
+  //   .catch(() => console.error("Failed to run command"));
 
-  console.log("\n=== Get ONU inventory for all GPON's");
-  await olt
-    .getOnuInventory({ gpon: "all" })
-    .then((inventory) => console.log(inventory))
-    .catch((err) => console.error("Failed to get inventory", err));
+  // console.log("\n=== Get ONU inventory for all GPON's");
+  // await olt
+  //   .getOnuInventory({ gpon: "all" })
+  //   .then((inventory) => console.log(inventory))
+  //   .catch((err) => console.error("Failed to get inventory", err));
 
   console.log("\n=== Get ONU inventory for gpon 2");
   await olt
@@ -57,11 +58,11 @@ async function main() {
     .then((inventory) => console.log(inventory))
     .catch((err) => console.error("Failed to get inventory", err));
 
-  console.log("\n=== Get ONU inventory for gpon 2 onu 1");
-  await olt
-    .getOnuInventory({ gpon: 2, onu: 1 })
-    .then((inventory) => console.log(inventory))
-    .catch((err) => console.error("Failed to get inventory", err));
+  // console.log("\n=== Get ONU inventory for gpon 2 onu 1");
+  // await olt
+  //   .getOnuInventory({ gpon: 2, onu: 1 })
+  //   .then((inventory) => console.log(inventory))
+  //   .catch((err) => console.error("Failed to get inventory", err));
 
   console.log("\n=== Disconnecting...");
   await olt
