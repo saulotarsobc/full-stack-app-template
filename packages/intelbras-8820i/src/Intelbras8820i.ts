@@ -279,8 +279,7 @@ export class Intelbras8820i {
     if (sepIdx < 0) throw new Error("Could not find separator line in OLT output");
 
     const ranges = this.getColumnRanges(lines[sepIdx]);
-    const col = (line: string, idx: number) =>
-      line.slice(ranges[idx].start, ranges[idx].end).trim();
+    const col = (line: string, idx: number) => line.slice(ranges[idx].start, ranges[idx].end).trim();
 
     const files = lines
       .slice(sepIdx + 1)

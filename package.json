@@ -2,9 +2,9 @@
   "name": "isp-workers",
   "private": true,
   "scripts": {
+    "dev": "turbo run dev",
     "build": "turbo run build",
     "build:clean": "rimraf .turbo/cache/ && turbo build",
-    "dev": "turbo run dev",
     "lint": "turbo run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
