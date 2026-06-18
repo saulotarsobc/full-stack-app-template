@@ -14,11 +14,13 @@ npm run format:check   # check formatting without writing (CI)
 ```
 
 To run a single app in dev mode:
+
 ```bash
 npm run dev --workspace=worker-olts
 ```
 
 To run a built worker in production:
+
 ```bash
 node apps/worker-olts/dist/index.js
 ```
@@ -56,6 +58,7 @@ Same as above but create `packages/olts/src/<brand>/` directory. The index expor
 ### Turbo cache
 
 `dist/**` and `*.tsbuildinfo` are cached together as outputs. If cache ever gets stale (dist exists without matching tsbuildinfo or vice versa), clean with:
+
 ```bash
 rm -rf .turbo packages/olts/.turbo packages/olts/dist packages/olts/tsconfig.tsbuildinfo
 npm run build
@@ -63,4 +66,4 @@ npm run build
 
 ### Docker
 
-`apps/worker-olts/Dockerfile` uses a two-stage build. The runner stage copies only the compiled `dist/` of the app and `packages/olts`, plus all workspace `package.json` files so that `npm ci --omit=dev` can create the `node_modules/@isp-workers/olts` symlink. `packages/common` has no dist to copy — only its `package.json` is needed.
+`apps/worker-olts/Dockerfile` uses a two-stage build. The runner stage copies only the compiled `dist/` of the app and `packages/olts`, plus all workspace `package.json` files so that `npm ci --omit=dev` can create the `node_modules/@isp-workers/intelbras-8820i` symlink. `packages/common` has no dist to copy — only its `package.json` is needed.

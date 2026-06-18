@@ -1,37 +1,13 @@
 import { Client } from "ssh2";
 import { Telnet } from "telnet-client";
-
-export type Intelbras8820iProtocol = "ssh" | "telnet";
-
-export type Intelbras8820iGponOnu = { gpon: number; onu: number };
-
-export type GponOnuStatus = {
-  onu: number;
-  serialNumber: string;
-  operStatus: string;
-  omciConfigStatus: string;
-  onuRxPowerdBm: number;
-  onuTxPowerdBm: number;
-  oltRxPowerdBm: number;
-  oltTxPowerdBm: number;
-  distanceKm: number;
-  gponOnuStatus: string;
-  uptime: string;
-  auto: boolean;
-  voltageV: number;
-  biasCurrentmA: number;
-  temperatureC: number;
-  lanPortStatus: string;
-  lanPortSpeed: string;
-};
-
-export type Intelbras8820iConfig = {
-  ip: string;
-  port: number;
-  user: string;
-  password: string;
-  protocol: Intelbras8820iProtocol;
-};
+import {
+  Intelbras8820iConfig,
+  Intelbras8820iGponOnu,
+  Intelbras8820iGponOnuStatus,
+  Intelbras8820iOnuInventory,
+  Intelbras8820iOnuInventoryItem,
+  Intelbras8820iProtocol,
+} from "./types";
 
 export class Intelbras8820i {
   private ip: string;
@@ -41,6 +17,7 @@ export class Intelbras8820i {
   private protocol: Intelbras8820iProtocol;
   private sshClient: Client | null = null;
   private telnetClient: InstanceType<typeof Telnet> | null = null;
+  private timeout: number;
 
   constructor(config: Intelbras8820iConfig) {
     this.ip = config.ip;
@@ -48,9 +25,10 @@ export class Intelbras8820i {
     this.user = config.user;
     this.password = config.password;
     this.protocol = config.protocol;
+    this.timeout = config.timeout ?? 30000;
   }
 
-  async connect(): Promise<void> {
+  public async connect(): Promise<void> {
     if (this.protocol === "ssh") {
       await this.connectSsh();
     } else {
@@ -94,7 +72,7 @@ export class Intelbras8820i {
     this.telnetClient = client;
   }
 
-  async disconnect(): Promise<void> {
+  public async disconnect(): Promise<void> {
     if (this.sshClient) {
       this.sshClient.end();
       this.sshClient = null;
@@ -105,11 +83,11 @@ export class Intelbras8820i {
     }
   }
 
-  private exec(command: string): Promise<string> {
+  public exec(command: string, execTimeout?: number): Promise<string> {
     if (this.protocol === "ssh") {
       return this.execSsh(command);
     } else {
-      return this.execTelnet(command);
+      return this.execTelnet(command, execTimeout ?? this.timeout);
     }
   }
 
@@ -135,28 +113,24 @@ export class Intelbras8820i {
     });
   }
 
-  private async execTelnet(command: string): Promise<string> {
+  private async execTelnet(command: string, execTimeout: number): Promise<string> {
     if (!this.telnetClient) throw new Error("Not connected");
-    const result = await this.telnetClient.exec(command);
+    const result = await this.telnetClient.exec(command, { execTimeout });
     return result.trim();
   }
 
-  /**
-   * Get ONU status by GON and ONU.
-   * @param {Intelbras8820iGponOnu} data
-   * @param data.gpon GON number.
-   * @param data.onu ONU number.
-   * @returns ONU status.
-   */
-  async getStatusByGponOnu(data: Intelbras8820iGponOnu): Promise<GponOnuStatus> {
+  // Get ONU status by GON and ONU
+  public async getStatusByGponOnu(data: Intelbras8820iGponOnu): Promise<Intelbras8820iGponOnuStatus> {
     const raw = await this.exec(`onu status gpon ${data.gpon} onu ${data.onu} details`);
     return this.parseGponOnuStatus(raw);
   }
 
+  // Parse dBm value from OLT output
   private parseDbm(value: string): number {
     return parseFloat(value.replace(/\s*dBm\s*/i, "")) || 0;
   }
 
+  // Parse column ranges from OLT output
   private getColumnRanges(separatorLine: string): { start: number; end: number }[] {
     const ranges: { start: number; end: number }[] = [];
     const re = /={3,}/g;
@@ -169,7 +143,8 @@ export class Intelbras8820i {
     return ranges;
   }
 
-  private parseGponOnuStatus(raw: string): GponOnuStatus {
+  // Parse ONU status from OLT output
+  private parseGponOnuStatus(raw: string): Intelbras8820iGponOnuStatus {
     const lines = raw.split("\n").map((l) => l.trimEnd());
 
     const sepIdx = lines.findIndex((l) => /^={3}/.test(l));
@@ -180,8 +155,7 @@ export class Intelbras8820i {
     const dataLines = lines.slice(sepIdx + 1).filter((l) => l.trim() !== "");
     if (dataLines.length === 0) throw new Error("No ONU data in OLT output");
 
-    const col = (line: string, idx: number) =>
-      line.slice(ranges[idx].start, ranges[idx].end).trim();
+    const col = (line: string, idx: number) => line.slice(ranges[idx].start, ranges[idx].end).trim();
 
     const row = dataLines[0];
 
@@ -204,5 +178,56 @@ export class Intelbras8820i {
       lanPortStatus: col(row, 15),
       lanPortSpeed: col(row, 16),
     };
+  }
+
+  // Running command: `onu show refresh`
+  public async onuShowRefresh(): Promise<string> {
+    return await this.exec("onu show refresh");
+  }
+
+  // Onu inventory
+  public async getOnuInventory(data: Intelbras8820iOnuInventory): Promise<Intelbras8820iOnuInventoryItem[]> {
+    if (!this.sshClient && !this.telnetClient) throw new Error("Not connected");
+
+    let command = "onu inventory";
+
+    if (data?.gpon !== undefined && data.gpon !== "all") {
+      command += ` gpon ${data.gpon}`;
+    }
+
+    if (data?.onu !== undefined) {
+      command += ` onu ${data.onu}`;
+    }
+
+    console.log(`Running command: ${command}`);
+    const raw = await this.exec(command);
+    return this.parseOnuInventory(raw);
+  }
+
+  // Parse ONU inventory from OLT output
+  // Each data line always starts with "gpon N onu N" so we use regex instead of fixed-width columns
+  // (Model ID field can overflow its column width)
+  private parseOnuInventory(raw: string): Intelbras8820iOnuInventoryItem[] {
+    const lineRegex = /^gpon\s+(\d+)\s+onu\s+(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s*$/;
+
+    return raw
+      .split("\n")
+      .map((line) => line.trim())
+      .reduce<Intelbras8820iOnuInventoryItem[]>((acc, line) => {
+        const match = lineRegex.exec(line);
+        if (!match) return acc;
+
+        acc.push({
+          gpon: parseInt(match[1]),
+          onu: parseInt(match[2]),
+          serialNumber: match[3],
+          vendorId: match[4],
+          modelId: match[5],
+          ontVersion: match[6],
+          softwareVersion: match[7],
+        });
+
+        return acc;
+      }, []);
   }
 }

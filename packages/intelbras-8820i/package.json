@@ -1,5 +1,5 @@
 {
-  "name": "@isp-workers/olts",
+  "name": "@isp-workers/intelbras-8820i",
   "version": "0.0.1",
   "scripts": {
     "build": "tsc"
