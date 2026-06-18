@@ -3,13 +3,13 @@ alwaysApply: true
 scene: git_message
 ---
 
-# .copilot-commit-message-instructions
+# .git-commit-message-instructions
 
-This file guides GitHub Copilot to generate consistent, clear, and helpful commit messages.
+This file guides Git commit messages to generate consistent, clear, and helpful commit messages.
 
 ## Purpose
 
-Provide a simple standard so Copilot produces commit messages that make the repository history easy to understand.
+Provide a simple standard so GitHub Agent produces commit messages that make the repository history easy to understand.
 
 ## Message Style
 
@@ -45,7 +45,7 @@ Implements a token-based authentication flow to allow passwordless access
 for automated clients. Includes validation logic and tests.
 ```
 
-## Notes for Copilot
+## Notes for Agent
 
 - Generate concise but informative messages.
 - Always try to explain the motivation behind changes.
