@@ -52,17 +52,23 @@ async function main() {
   //   .then((inventory) => console.log(inventory))
   //   .catch((err) => console.error("Failed to get inventory", err));
 
-  console.log("\n=== Get ONU inventory for gpon 2");
-  await olt
-    .getOnuInventory({ gpon: 2 })
-    .then((inventory) => console.log(inventory))
-    .catch((err) => console.error("Failed to get inventory", err));
+  // console.log("\n=== Get ONU inventory for gpon 2");
+  // await olt
+  //   .getOnuInventory({ gpon: 2 })
+  //   .then((inventory) => console.log(inventory))
+  //   .catch((err) => console.error("Failed to get inventory", err));
 
   // console.log("\n=== Get ONU inventory for gpon 2 onu 1");
   // await olt
   //   .getOnuInventory({ gpon: 2, onu: 1 })
   //   .then((inventory) => console.log(inventory))
   //   .catch((err) => console.error("Failed to get inventory", err));
+
+  console.log("\n=== Get OLT show port");
+  await olt
+    .getOltShowPort()
+    .then((port) => console.log(port))
+    .catch((err) => console.error("Failed to get port", err));
 
   console.log("\n=== Disconnecting...");
   await olt

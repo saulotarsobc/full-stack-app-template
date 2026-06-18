@@ -36,6 +36,16 @@ export type Intelbras8820iOnuInventory = {
   onu?: number;
 };
 
+export type Intelbras8820iGponPort = {
+  gpon: number;
+  temperatureC: number | null;
+  voltageV: number | null;
+  txBiasCurrentmA: number | null;
+  txPowerdBm: number | null;
+  rxPowerdBm: number | null;
+  endOfLifeStatus: string;
+};
+
 export type Intelbras8820iOnuInventoryItem = {
   gpon: number;
   onu: number;

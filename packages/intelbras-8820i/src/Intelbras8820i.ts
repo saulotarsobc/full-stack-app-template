@@ -4,6 +4,7 @@ import {
   Intelbras8820iConfig,
   Intelbras8820iGponOnu,
   Intelbras8820iGponOnuStatus,
+  Intelbras8820iGponPort,
   Intelbras8820iOnuInventory,
   Intelbras8820iOnuInventoryItem,
   Intelbras8820iProtocol,
@@ -199,7 +200,6 @@ export class Intelbras8820i {
       command += ` onu ${data.onu}`;
     }
 
-    console.log(`Running command: ${command}`);
     const raw = await this.exec(command);
     return this.parseOnuInventory(raw);
   }
@@ -229,5 +229,39 @@ export class Intelbras8820i {
 
         return acc;
       }, []);
+  }
+
+  public async getOltShowPort(): Promise<Intelbras8820iGponPort[]> {
+    const raw = await this.exec("olt show port");
+    return this.parseOltShowPort(raw);
+  }
+
+  private parseOltShowPort(raw: string): Intelbras8820iGponPort[] {
+    const lines = raw.split("\n").map((l) => l.trimEnd());
+
+    const sepIdx = lines.findIndex((l) => /^={3}/.test(l));
+    if (sepIdx < 0) throw new Error("Could not find separator line in OLT output");
+
+    const ranges = this.getColumnRanges(lines[sepIdx]);
+
+    const col = (line: string, idx: number) => line.slice(ranges[idx].start, ranges[idx].end).trim();
+
+    const parseOptional = (value: string, unit: string): number | null => {
+      if (value === "--") return null;
+      return parseFloat(value.replace(unit, "").trim()) || 0;
+    };
+
+    return lines
+      .slice(sepIdx + 1)
+      .filter((l) => /^\s*\d+/.test(l))
+      .map((line) => ({
+        gpon: parseInt(col(line, 0)),
+        temperatureC: parseOptional(col(line, 1), "C"),
+        voltageV: parseOptional(col(line, 2), "V"),
+        txBiasCurrentmA: parseOptional(col(line, 3), "mA"),
+        txPowerdBm: parseOptional(col(line, 4), "dBm"),
+        rxPowerdBm: parseOptional(col(line, 5), "dBm"),
+        endOfLifeStatus: col(line, 6),
+      }));
   }
 }

@@ -11,8 +11,8 @@ COPY --from=builder /app/package.json .
 COPY --from=builder /app/package-lock.json .
 
 COPY --from=builder /app/packages/common/package.json ./packages/common/package.json
-COPY --from=builder /app/packages/olts/package.json ./packages/olts/package.json
-COPY --from=builder /app/packages/olts/dist ./packages/olts/dist
+COPY --from=builder /app/packages/intelbras-8820i/package.json ./packages/intelbras-8820i/package.json
+COPY --from=builder /app/packages/intelbras-8820i/dist ./packages/intelbras-8820i/dist
 
 COPY --from=builder /app/apps/worker-olts/package.json ./apps/worker-olts/package.json
 COPY --from=builder /app/apps/worker-olts/dist ./apps/worker-olts/dist
