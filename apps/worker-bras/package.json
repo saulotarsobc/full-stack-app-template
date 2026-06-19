@@ -1,8 +1,9 @@
 {
-  "name": "worker-bras",
+  "name": "@syntor/isp-worker-bras",
   "version": "0.0.1",
   "description": "",
   "main": "index.js",
+  "type": "module",
   "scripts": {
     "dev": "tsx --watch src/index.ts",
     "build": "tsc",
@@ -11,8 +12,10 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module",
   "dependencies": {
+    "@types/amqplib": "^0.10.8",
+    "amqplib": "^0.10.4",
+    "dotenv": "^16.4.5",
     "@syntor-isp/common": "*"
   }
 }

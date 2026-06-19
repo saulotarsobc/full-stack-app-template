@@ -1,67 +1,61 @@
-async function main() {
-  // const olt = new Intelbras8820i({
-  //   ip: "45.7.119.38",
-  //   port: 5034,
-  //   user: "admin",
-  //   password: "10l15p130A@",
-  //   protocol: "telnet",
-  //   timeout: 10000,
-  // });
-  // console.log("\n=== Connecting...");
-  // await olt
-  //   .connect()
-  //   .then(() => console.log("Connected"))
-  //   .catch(() => console.error("Connection failed"));
-  // console.log("\n=== Get status by gpon onu 1");
-  // await olt
-  //   .getStatusByGponOnu({ gpon: 2, onu: 1 })
-  //   .then((status) => console.log(status))
-  //   .catch(() => console.error("Failed to get status"));
-  // console.log("\n=== Get status by gpon onu 2");
-  // await olt
-  //   .getStatusByGponOnu({ gpon: 2, onu: 2 })
-  //   .then((status) => console.log(status))
-  //   .catch(() => console.error("Failed to get status"));
-  // console.log("\n=== Get status by gpon onu 3");
-  // await olt
-  //   .getStatusByGponOnu({ gpon: 2, onu: 3 })
-  //   .then((status) => console.log(status))
-  //   .catch(() => console.error("Failed to get status"));
-  // console.log("\n=== Running command: `session connections show`");
-  // await olt
-  //   .exec("session connections show")
-  //   .then((result) => console.log(result))
-  //   .catch(() => console.error("Failed to run command"));
-  // console.log("\n=== Running command: `onu show refresh`");
-  // await olt
-  //   .onuShowRefresh()
-  //   .then((result) => console.log(result))
-  //   .catch(() => console.error("Failed to run command"));
-  // console.log("\n=== Get ONU inventory for all GPON's");
-  // await olt
-  //   .getOnuInventory({ gpon: "all" })
-  //   .then((inventory) => console.log(inventory))
-  //   .catch((err) => console.error("Failed to get inventory", err));
-  // console.log("\n=== Get ONU inventory for gpon 2");
-  // await olt
-  //   .getOnuInventory({ gpon: 2 })
-  //   .then((inventory) => console.log(inventory))
-  //   .catch((err) => console.error("Failed to get inventory", err));
-  // console.log("\n=== Get ONU inventory for gpon 2 onu 1");
-  // await olt
-  //   .getOnuInventory({ gpon: 2, onu: 1 })
-  //   .then((inventory) => console.log(inventory))
-  //   .catch((err) => console.error("Failed to get inventory", err));
-  // console.log("\n=== Get OLT show port");
-  // await olt
-  //   .getOltShowPort()
-  //   .then((port) => console.log(port))
-  //   .catch((err) => console.error("Failed to get port", err));
-  // console.log("\n=== Disconnecting...");
-  // await olt
-  //   .disconnect()
-  //   .then(() => console.log("Disconnected"))
-  //   .catch(() => console.error("Disconnection failed"));
+import { load } from "./configs/config.js";
+import { createLogger } from "./logger.js";
+import { connectRabbit } from "./rabbitmq/rabbitmq.js";
+import { startDeprovisionConsumer } from "./services/deprovision/consumer.js";
+import { DeprovisionService } from "./services/deprovision/service.js";
+import { NotificationService } from "./services/notification/service.js";
+import { startProvisionConsumer } from "./services/provision/consumer.js";
+import { ProvisionService } from "./services/provision/service.js";
+import { startRebootConsumer } from "./services/reboot/consumer.js";
+import { RebootService } from "./services/reboot/service.js";
+import { getInFlight } from "./shutdown.js";
+
+const log = createLogger("MAIN");
+
+const cfg = load();
+const rmq = await connectRabbit(cfg.rabbitURL);
+
+const notificationService = new NotificationService(rmq.ch);
+
+const provisionService = new ProvisionService(notificationService);
+const deprovisionService = new DeprovisionService(notificationService);
+const rebootService = new RebootService(notificationService);
+
+const provisionTag = await startProvisionConsumer(rmq.ch, provisionService, notificationService);
+
+const deprovisionTag = await startDeprovisionConsumer(rmq.ch, deprovisionService, notificationService);
+
+const rebootTag = await startRebootConsumer(rmq.ch, rebootService, notificationService);
+
+log.info("Workers iniciados — aguardando mensagens");
+
+// ── Graceful shutdown ─────────────────────────────────────────────────────────
+
+async function shutdown(signal: string): Promise<void> {
+  log.info(`Sinal recebido: ${signal} — iniciando shutdown`);
+
+  // 1. Parar de aceitar novas mensagens
+  await rmq.ch.cancel(provisionTag);
+  await rmq.ch.cancel(deprovisionTag);
+  await rmq.ch.cancel(rebootTag);
+  log.info("Consumers cancelados — aguardando mensagens em andamento");
+
+  // 2. Aguardar mensagens in-flight (poll a cada 100ms, max 30s)
+  const deadline = Date.now() + 30_000;
+  while (getInFlight() > 0 && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 100));
+  }
+
+  if (getInFlight() > 0) {
+    log.warn(`Deadline de shutdown atingido com ${getInFlight()} mensagem(ns) ainda em andamento`);
+  }
+
+  // 3. Fechar canal e conexão
+  await rmq.ch.close();
+  await rmq.conn.close();
+  log.info("Conexão encerrada — saindo");
+  process.exit(0);
 }
 
-main();
+process.on("SIGTERM", () => void shutdown("SIGTERM"));
+process.on("SIGINT", () => void shutdown("SIGINT"));

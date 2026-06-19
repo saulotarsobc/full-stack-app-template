@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "turbo run dev",
+    "dev:api": "turbo run dev --filter=@syntor/isp-api",
     "build": "turbo run build",
     "build:clean": "rimraf .turbo/cache/ && turbo build",
     "clean": "rimraf .turbo/cache/",
@@ -12,7 +13,7 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
-    "@types/node": "^25.9.3",
+    "@types/node": "^26.0.0",
     "orval": "^8.18.0",
     "prettier": "^3.8.4",
     "rimraf": "^6.1.3",
