@@ -11,7 +11,8 @@ COPY packages/olt-driver-core/package.json ./packages/olt-driver-core/
 RUN npm ci
 
 COPY . .
-RUN npm run build
+# Builda apenas o worker e suas deps de workspace (common, intelbras-8820i, olt-driver-core)
+RUN npx turbo run build --filter=@syntor/isp-worker-olts
 RUN test -f apps/worker-olts/dist/index.js
 
 FROM node:24-alpine AS runner

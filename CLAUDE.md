@@ -102,7 +102,7 @@ npm run build
 
 `apps/worker-olts/Dockerfile` uses a two-stage build. The runner stage copies the `dist/` of the app and of every workspace package the worker needs at runtime — `packages/common`, `packages/intelbras-8820i`, `packages/olt-driver-core` — plus all workspace `package.json` files so `npm ci --omit=dev` can create the symlinks and install `zod` (a runtime dep of `common`). **`packages/common` now has a `dist/` and must be copied** (it carries the runtime contract code, not just types).
 
-`docker-compose.yaml` defines both workers with 100 MB memory and 0.5 CPU limits each.
+`docker-compose.yaml` runs the infra (MariaDB + RabbitMQ) plus the apps: `api` and `worker-olts`, each with `deploy.replicas: 2`. The two `api` replicas share the host-port range `3000-3001:3000` (Compose assigns one host port per replica). `worker-olts` exposes no ports — with `prefetch(1)` each replica handles one task at a time, so two replicas double provisioning throughput. Limits: worker 100 MB / 0.5 CPU, api 256 MB / 0.5 CPU. Both build from repo-root context with their app `Dockerfile`. Apps reach infra by service name over `syntor-isp-dev-network` (`amqp://dev:dev@rabbitmq:5672`, `DB_HOST=database`).
 
 ### Prettier
 
