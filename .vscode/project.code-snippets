@@ -1,0 +1,33 @@
+{
+  "Swagger Class": {
+    "prefix": "swagger",
+    "body": [
+      "export class ${TM_FILENAME_BASE/(^|[-_.])(\\w)/${2:/upcase}/g} {",
+      "  static readonly tag = '${TM_FILENAME_BASE/(.*)\\.swagger$/${1:/capitalize}/}';",
+      "}",
+    ],
+    "description": "Cria uma classe Swagger baseada no nome do arquivo",
+  },
+  "DTO Class": {
+    "prefix": "dto",
+    "body": ["export class ${TM_FILENAME_BASE/(^|[-_.])(\\w)/${2:/upcase}/g} {", "\t$0", "}"],
+    "description": "Cria uma classe DTO baseada no nome do arquivo",
+  },
+  "NestJS Module": {
+    "prefix": "module",
+    "body": [
+      "import { Module } from '@nestjs/common';",
+      "",
+      "@Module({",
+      "\timports: [],",
+      "\tcontrollers: [],",
+      "\tproviders: [],",
+      "\texports: [],",
+      "})",
+      "export class ${TM_FILENAME_BASE/(^|[-_.])(\\w)/${2:/upcase}/g} {",
+      "\t$0",
+      "}",
+    ],
+    "description": "Cria um módulo NestJS baseado no nome do arquivo",
+  },
+}
