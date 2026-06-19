@@ -1,4 +1,5 @@
 import { load } from "./configs/config.js";
+import { driverRegistry } from "./drivers/registry.js";
 import { Logger } from "./logger.js";
 import { connectRabbit } from "./rabbitmq/rabbitmq.js";
 import { NotificationService } from "./services/notification/service.js";
@@ -12,7 +13,7 @@ const cfg = load();
 const rmq = await connectRabbit(cfg.rabbitURL);
 
 const notificationService = new NotificationService(rmq.ch);
-const provisionService = new ProvisionService(notificationService);
+const provisionService = new ProvisionService(notificationService, driverRegistry);
 
 const provisionTag = await startProvisionConsumer(rmq.ch, provisionService, notificationService);
 

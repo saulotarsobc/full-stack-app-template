@@ -35,17 +35,26 @@ Turborepo monorepo. Node >= 24 required.
 
 ```
 apps/
+  api/                    # NestJS API — HTTP endpoints, publishes tasks to RabbitMQ
   worker-bras/            # Worker for BRAS devices (placeholder)
   worker-olts/            # Worker for OLT devices
 packages/
-  common/                 # Shared types only — no build step
+  common/                 # Shared message contract (zod schemas + topology) — compiled
   intelbras-8820i/        # Intelbras 8820i OLT driver library
+  olt-driver-core/        # OltDriver interface + DriverRegistry (brand/model abstraction)
 ```
 
 ### Package dependency model
 
-- `packages/common` (`@syntor-isp/common`) — types only, **not compiled**. Resolved directly from `src/` via `exports` → `./src/index.ts`. No `dist/` exists.
-- `packages/intelbras-8820i` (`@syntor-isp/intelbras-8820i`) — compiled to `dist/` with `tsc`. Must be built before apps that use it. Turbo handles this via `dependsOn: ["^build"]`.
+- `packages/common` (`@syntor-isp/common`) — the **message contract** between API and workers (single source of truth). Compiled to `dist/` with `tsc` because it ships runtime code (zod schemas, RabbitMQ topology constants, `safeParseEnvelope`/`safeParseNotification`). Depends on `zod`. Must be built before apps that use it.
+- `packages/intelbras-8820i` (`@syntor-isp/intelbras-8820i`) — compiled to `dist/` with `tsc`. Must be built before apps that use it.
+- `packages/olt-driver-core` (`@syntor-isp/olt-driver-core`) — the `OltDriver` interface and `DriverRegistry` (keyed by `${brand}:${model}`); compiled to `dist/`. Decoupled from the messaging contract.
+
+Turbo builds deps before apps via `dependsOn: ["^build"]`.
+
+### Message contract (API ↔ workers)
+
+`@syntor-isp/common` defines the versioned envelope every task carries (`v`, `task_id`, `idempotency_key`, `task_type`, `issued_at`, `trace_id`, `device`, `payload`) and the `NotificationMessage` shape workers publish back. The API embeds a full `device` profile (brand, model, host, port, protocol, `credentialRef` — **never raw secrets**) so workers stay stateless and pick the driver from the message. `topology.ts` is the single source for exchange/queue/routing-key names — never hardcode those strings. Both sides validate at the boundary: the API validates before publishing; the worker validates with `safeParseEnvelope` and routes invalid messages to a `*-parking` queue (no crash, no infinite retry).
 
 ### intelbras-8820i package structure
 
@@ -68,7 +77,11 @@ The `Intelbras8820i` class supports both SSH (`ssh2`) and Telnet (`telnet-client
 
 ### Adding a new OLT model or brand
 
-Create `packages/intelbras-8820i/src/<brand>/<model>.ts`, then re-export from `packages/intelbras-8820i/src/index.ts`. Exports are flat (not grouped by brand).
+1. Implement the device commands. Create `packages/intelbras-8820i/src/<brand>/<model>.ts` (or a new driver package), then re-export from its `src/index.ts`. Exports are flat (not grouped by brand).
+2. Implement the `OltDriver` interface from `@syntor-isp/olt-driver-core` (an adapter over the device class). `OltDriver` is `connect`/`disconnect`/`provision`/`deprovision`/`reboot`; each operation receives an `OltDriverContext` whose `progress()` callback turns into `in_progress` notifications.
+3. Register a factory in the worker's `apps/worker-olts/src/drivers/registry.ts`: `driverRegistry.register("<brand>", "<model>", (conn) => new YourDriver(conn))`. `ProvisionService` resolves the driver from `device.brand`/`device.model` in the envelope — no orchestration changes needed.
+
+The simulated `MockOltDriver` (currently registered for `intelbras:8820i`) keeps provisioning working until a real driver replaces that factory.
 
 ### Turbo cache
 
@@ -87,7 +100,7 @@ npm run build
 
 ### Docker
 
-`apps/worker-olts/Dockerfile` uses a two-stage build. The runner stage copies only `dist/` of the app and `packages/intelbras-8820i`, plus all workspace `package.json` files so `npm ci --omit=dev` can create the `@syntor-isp/intelbras-8820i` symlink. `packages/common` has no dist — only its `package.json` is needed.
+`apps/worker-olts/Dockerfile` uses a two-stage build. The runner stage copies the `dist/` of the app and of every workspace package the worker needs at runtime — `packages/common`, `packages/intelbras-8820i`, `packages/olt-driver-core` — plus all workspace `package.json` files so `npm ci --omit=dev` can create the symlinks and install `zod` (a runtime dep of `common`). **`packages/common` now has a `dist/` and must be copied** (it carries the runtime contract code, not just types).
 
 `docker-compose.yaml` defines both workers with 100 MB memory and 0.5 CPU limits each.
 

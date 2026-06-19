@@ -1,9 +1,9 @@
+import { OltsQueues, safeParseNotification } from "@syntor-isp/common";
 import { Logger, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
 import { ChannelModel, ConfirmChannel, ConsumeMessage, connect } from "amqplib";
 import { Server } from "socket.io";
-import { OltNotificationDto } from "./dtos/olt-notification.dto";
 
 @WebSocketGateway({
   namespace: "notifications",
@@ -27,18 +27,21 @@ export class DevicesNotificationsService implements OnModuleInit {
     this.connection = await connect(rabbitUrl);
     this.channel = await this.connection.createConfirmChannel();
 
-    await this.channel.consume("olts-notifications", (msg: ConsumeMessage | null) => {
+    await this.channel.consume(OltsQueues.Notifications, (msg: ConsumeMessage | null) => {
       if (!msg) return;
 
-      try {
-        const notification = JSON.parse(msg.content.toString()) as OltNotificationDto;
-        this.server.emit(notification.task_id, notification);
+      const parsed = safeParseNotification(msg.content);
+      if (!parsed.ok) {
+        // Notificação fora do contrato — descarta (ack) e loga; não reemite lixo.
+        this.logger.error(`Notificação inválida descartada: ${parsed.error}`);
         this.channel.ack(msg);
-        this.logger.log("'olts-notifications' emitted");
-      } catch (err) {
-        this.logger.error("Falha ao processar mensagem de notificação", err);
-        this.channel.nack(msg, false, false);
+        return;
       }
+
+      const notification = parsed.value;
+      this.server.emit(notification.task_id, notification);
+      this.channel.ack(msg);
+      this.logger.log(`'olts-notifications' emitted (task=${notification.task_id})`);
     });
 
     this.logger.debug("Consumindo fila olts-notifications");

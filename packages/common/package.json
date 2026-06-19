@@ -1,7 +1,16 @@
 {
   "name": "@syntor-isp/common",
   "version": "0.0.1",
+  "scripts": {
+    "build": "tsc"
+  },
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
   }
 }

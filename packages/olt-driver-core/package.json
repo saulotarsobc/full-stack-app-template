@@ -1,0 +1,13 @@
+{
+  "name": "@syntor-isp/olt-driver-core",
+  "version": "0.0.1",
+  "scripts": {
+    "build": "tsc"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  }
+}

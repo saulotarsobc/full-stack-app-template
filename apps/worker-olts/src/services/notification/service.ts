@@ -1,24 +1,49 @@
+import {
+  MESSAGE_SCHEMA_VERSION,
+  OLTS_EXCHANGE,
+  OltsRoutingKeys,
+  type NotificationMessage,
+  type NotificationType,
+  type TaskType,
+} from "@syntor-isp/common";
 import type { Channel } from "amqplib";
 import { Logger } from "../../logger.js";
-import { Notification } from "../../types/index.js";
 
 const log = new Logger("NOTIFICATION");
+
+// Campos de domínio que o chamador fornece; `v` e `at` são carimbados aqui,
+// garantindo que toda notificação saia no contrato compartilhado.
+export type NotificationInput = {
+  task_id: string;
+  trace_id: string;
+  task_type: TaskType;
+  type: NotificationType;
+  msg: string;
+  log?: string;
+};
 
 export class NotificationService {
   constructor(private readonly ch: Channel) {}
 
-  async publish(n: Notification): Promise<void> {
-    const body = Buffer.from(JSON.stringify(n));
+  async publish(input: NotificationInput): Promise<void> {
+    const message: NotificationMessage = {
+      v: MESSAGE_SCHEMA_VERSION,
+      at: new Date().toISOString(),
+      ...input,
+    };
 
-    this.ch.publish("olts", "olts.notifications", body, {
+    const body = Buffer.from(JSON.stringify(message));
+
+    this.ch.publish(OLTS_EXCHANGE, OltsRoutingKeys.Notifications, body, {
       contentType: "application/json",
       deliveryMode: 2, // persistent
     });
 
     log.info("Publicado", {
-      task_id: n.task_id,
-      type: n.type,
-      msg: n.msg,
+      task_id: message.task_id,
+      trace_id: message.trace_id,
+      type: message.type,
+      msg: message.msg,
     });
   }
 }

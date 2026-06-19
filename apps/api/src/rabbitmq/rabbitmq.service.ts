@@ -1,12 +1,15 @@
-import { Exchanges } from "@/rabbitmq/types/exchanges.type";
-import { RoutingKeys } from "@/rabbitmq/types/routing-keys.type";
+import { MessageEnvelope, MessageEnvelopeSchema, OLTS_EXCHANGE, OltsRoutingKeys } from "@syntor-isp/common";
 import { HttpException, HttpStatus, Injectable, Logger, OnApplicationShutdown, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { ChannelModel, ConfirmChannel, Options, connect } from "amqplib";
 import { BrasDisconnectDto } from "./dtos/brass-disconnect.dto";
-import { OltDeprovisionDto } from "./dtos/olt-deprovision.dto";
-import { OltProvisionDto } from "./dtos/olt-provision.dto";
-import { OltRebootDto } from "./dtos/olt-reboot.dto";
+
+// Mapeia o tipo de tarefa para a routing key canônica (fonte: @syntor-isp/common).
+const OLT_TASK_ROUTING: Record<MessageEnvelope["task_type"], string> = {
+  provision: OltsRoutingKeys.Provision,
+  deprovision: OltsRoutingKeys.Deprovision,
+  reboot: OltsRoutingKeys.Reboot,
+};
 
 @Injectable()
 export class RabbitmqService implements OnModuleInit, OnApplicationShutdown {
@@ -27,39 +30,27 @@ export class RabbitmqService implements OnModuleInit, OnApplicationShutdown {
     await this.connection?.close();
   }
 
-  async provision(data: OltProvisionDto): Promise<OltProvisionDto> {
-    // Gerar envelope com payload
-    const envelope = new OltProvisionDto(data.task_id, data.payload.olt_id, data.payload.ont_id);
+  /**
+   * Publica um envelope de tarefa OLT na exchange `olts`.
+   * Valida o contrato (schema compartilhado) ANTES de ir para a fila — uma
+   * mensagem inválida nunca é publicada, eliminando o drift na origem.
+   */
+  async publishOltTask(envelope: MessageEnvelope): Promise<MessageEnvelope> {
+    const valid = MessageEnvelopeSchema.parse(envelope);
 
-    // Publicar mensagem na exchange
     await this.publishToExchange({
-      exchange: "olts",
-      routingKey: "olts.provision",
-      content: Buffer.from(JSON.stringify(envelope)),
+      exchange: OLTS_EXCHANGE,
+      routingKey: OLT_TASK_ROUTING[valid.task_type],
+      content: Buffer.from(JSON.stringify(valid)),
     });
 
-    return envelope;
+    return valid;
   }
 
-  async deprovision(data: OltDeprovisionDto): Promise<OltDeprovisionDto> {
-    // Gerar envelope com payload
-    const envelope = new OltDeprovisionDto(data.task_id, data.payload.olt_id, data.payload.ont_id);
-
-    // Publicar mensagem na exchange
-    await this.publishToExchange({
-      exchange: "olts",
-      routingKey: "olts.deprovision",
-      content: Buffer.from(JSON.stringify(envelope)),
-    });
-
-    return envelope;
-  }
-
+  // BRAS permanece como placeholder (worker-bras ainda não existe).
   async disconnect(data: BrasDisconnectDto): Promise<BrasDisconnectDto> {
-    // Gerar envelope com payload
     const envelope = new BrasDisconnectDto(data.task_id, data.payload);
 
-    // Publicar mensagem na exchange
     await this.publishToExchange({
       exchange: "bras",
       routingKey: "bras.disconnect",
@@ -69,23 +60,9 @@ export class RabbitmqService implements OnModuleInit, OnApplicationShutdown {
     return envelope;
   }
 
-  async reboot(data: OltRebootDto): Promise<OltRebootDto> {
-    // Gerar envelope com payload
-    const envelope = new OltRebootDto(data.task_id, data.payload.olt_id, data.payload.ont_id);
-
-    // Publicar mensagem na exchange
-    await this.publishToExchange({
-      exchange: "olts",
-      routingKey: "olts.reboot",
-      content: Buffer.from(JSON.stringify(envelope)),
-    });
-
-    return envelope;
-  }
-
   private async publishToExchange(data: {
-    exchange: Exchanges;
-    routingKey: RoutingKeys;
+    exchange: string;
+    routingKey: string;
     content: Buffer;
     options?: Options.Publish;
   }) {

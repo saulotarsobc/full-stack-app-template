@@ -1,84 +1,53 @@
+import { NotificationTypes, TaskTypes, type ProvisionEnvelope } from "@syntor-isp/common";
+import type { DriverRegistry } from "@syntor-isp/olt-driver-core";
+import { resolveConnection } from "../../drivers/registry.js";
 import { Logger } from "../../logger.js";
-import { NotificationTypes, TaskTypes } from "../../types/index.js";
 import { NotificationService } from "../notification/service.js";
 
 const log = new Logger("PROVISION");
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 export class ProvisionService {
-  constructor(private readonly notifier: NotificationService) {}
+  constructor(
+    private readonly notifier: NotificationService,
+    private readonly registry: DriverRegistry,
+  ) {}
 
-  async execute(body: Buffer): Promise<void> {
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(body.toString());
-    } catch (err) {
-      throw new Error(`JSON inválido: ${err}`);
-    }
+  async execute(env: ProvisionEnvelope): Promise<void> {
+    const { device, task_id, trace_id } = env;
 
-    const taskID = (parsed as { task_id: string }).task_id;
-    // const oltID = req.payload.olt_id;
-    // const ontID = req.payload.ont_id;
+    log.info("Provisionando", { task_id, trace_id, olt: device.olt_id, model: `${device.brand}:${device.model}` });
 
-    // Esperar 3 segundos
-    await sleep(3000);
+    // Seleciona o driver pela identidade do device (vinda do envelope).
+    const factory = this.registry.resolve(device.brand, device.model);
+    const connection = await resolveConnection(device);
+    const driver = factory(connection);
 
-    const steps = [
-      {
-        msg: "Iniciando processo de provisionamento",
-        log: "",
-        t: NotificationTypes.InProgress,
-      },
-      {
-        msg: "Conectando a olt",
-        log: "INTERLBRAS: ...",
-        t: NotificationTypes.InProgress,
-      },
-      {
-        msg: "Configurando porta para a ONT",
-        log: "INTERLBRAS: ...",
-        t: NotificationTypes.InProgress,
-      },
-      {
-        msg: "Aplicando perfil de serviço",
-        log: "INTERLBRAS: ...",
-        t: NotificationTypes.InProgress,
-      },
-      {
-        msg: "Autenticando ONT",
-        log: "INTERLBRAS: ...",
-        t: NotificationTypes.InProgress,
-      },
-      {
-        msg: "Registrando ONT na OLT",
-        log: "INTERLBRAS: ...",
-        t: NotificationTypes.InProgress,
-      },
-      {
-        msg: "Provisionamento concluído",
-        log: "INTERLBRAS: ...",
-        t: NotificationTypes.Success,
-      },
-    ];
-
-    for (let i = 0; i < steps.length; i++) {
-      const step = steps[i]!;
-      log.info(`Step ${i + 1}/${steps.length} — ${step.msg}`, {
-        task_id: taskID,
+    // Cada passo do driver vira uma notificação `in_progress`.
+    const progress = async (update: { msg: string; log?: string }): Promise<void> => {
+      await this.notifier.publish({
+        task_id,
+        trace_id,
+        task_type: TaskTypes.Provision,
+        type: NotificationTypes.InProgress,
+        msg: update.msg,
+        log: update.log,
       });
+    };
+
+    await driver.connect();
+    try {
+      const result = await driver.provision({ ont_id: env.payload.ont_id }, { progress });
 
       await this.notifier.publish({
-        task_id: taskID,
+        task_id,
+        trace_id,
         task_type: TaskTypes.Provision,
-        msg: step.msg,
-        type: step.t,
-        log: step.log,
+        type: NotificationTypes.Success,
+        msg: "Provisionamento concluído",
+        log: result.log,
       });
-
-      if (i < steps.length - 1) {
-        await sleep(2000);
-      }
+    } finally {
+      await driver.disconnect();
     }
   }
 }
