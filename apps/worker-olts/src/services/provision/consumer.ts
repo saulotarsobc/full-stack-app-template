@@ -1,11 +1,11 @@
 import { Channel } from "amqplib";
-import { createLogger } from "../../logger.js";
+import { Logger } from "../../logger.js";
 import { decrementInFlight, incrementInFlight } from "../../shutdown.js";
 import { NotificationTypes, TaskTypes } from "../../types/index.js";
 import { NotificationService } from "../notification/service.js";
 import { ProvisionService } from "./service.js";
 
-const log = createLogger("PROVISION");
+const log = new Logger("PROVISION");
 
 export async function startProvisionConsumer(
   ch: Channel,

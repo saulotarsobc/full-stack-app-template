@@ -1,7 +1,7 @@
 import { connect, type Channel, type ChannelModel } from "amqplib";
-import { createLogger } from "../logger.js";
+import { Logger } from "../logger.js";
 
-const log = createLogger("RABBITMQ");
+const log = new Logger("RABBITMQ");
 
 export interface Rabbit {
   conn: ChannelModel;

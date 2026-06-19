@@ -1,8 +1,8 @@
 import type { Channel } from "amqplib";
-import { createLogger } from "../../logger.js";
+import { Logger } from "../../logger.js";
 import { Notification } from "../../types/index.js";
 
-const log = createLogger("NOTIFICATION");
+const log = new Logger("NOTIFICATION");
 
 export class NotificationService {
   constructor(private readonly ch: Channel) {}

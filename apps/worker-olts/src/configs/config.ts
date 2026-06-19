@@ -1,9 +1,8 @@
 import dotenv from "dotenv";
+import { Logger } from "../logger.js";
 dotenv.config();
 
-import { createLogger } from "../logger.js";
-
-const log = createLogger("CONFIG");
+const log = new Logger("CONFIG");
 
 export interface Config {
   rabbitURL: string;

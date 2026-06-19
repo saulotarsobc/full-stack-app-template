@@ -1,12 +1,12 @@
 import { load } from "./configs/config.js";
-import { createLogger } from "./logger.js";
+import { Logger } from "./logger.js";
 import { connectRabbit } from "./rabbitmq/rabbitmq.js";
 import { NotificationService } from "./services/notification/service.js";
 import { startProvisionConsumer } from "./services/provision/consumer.js";
 import { ProvisionService } from "./services/provision/service.js";
 import { getInFlight } from "./shutdown.js";
 
-const log = createLogger("MAIN");
+const log = new Logger("MAIN");
 
 const cfg = load();
 const rmq = await connectRabbit(cfg.rabbitURL);

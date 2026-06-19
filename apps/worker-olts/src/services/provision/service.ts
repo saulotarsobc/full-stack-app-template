@@ -1,8 +1,8 @@
-import { createLogger } from "../../logger.js";
+import { Logger } from "../../logger.js";
 import { NotificationTypes, TaskTypes } from "../../types/index.js";
 import { NotificationService } from "../notification/service.js";
 
-const log = createLogger("PROVISION");
+const log = new Logger("PROVISION");
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
