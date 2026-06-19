@@ -39,21 +39,13 @@ export async function connectRabbit(url: string): Promise<Rabbit> {
 }
 
 // Fila simples (notificações)
-async function declareQueue(
-  ch: Channel,
-  queue: string,
-  bindKey: string,
-): Promise<void> {
+async function declareQueue(ch: Channel, queue: string, bindKey: string): Promise<void> {
   const q = await ch.assertQueue(queue, { durable: true });
   await ch.bindQueue(q.queue, "olts", bindKey);
 }
 
 // Filas consumer com dead-letter configurado
-async function declareConsumerQueue(
-  ch: Channel,
-  queue: string,
-  bindKey: string,
-): Promise<void> {
+async function declareConsumerQueue(ch: Channel, queue: string, bindKey: string): Promise<void> {
   const q = await ch.assertQueue(queue, {
     durable: true,
     arguments: {
@@ -66,11 +58,7 @@ async function declareConsumerQueue(
 }
 
 // Filas DLQ sink
-async function declareDLQ(
-  ch: Channel,
-  queue: string,
-  bindKey: string,
-): Promise<void> {
+async function declareDLQ(ch: Channel, queue: string, bindKey: string): Promise<void> {
   const q = await ch.assertQueue(queue, { durable: true });
   await ch.bindQueue(q.queue, "olts.dlq", bindKey);
 }
