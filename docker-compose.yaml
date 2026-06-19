@@ -4,10 +4,12 @@ services:
     command:
       - "--providers.docker=true"
       - "--entrypoints.web.address=:80"
+      - "--entrypoints.amqp.address=:5672"
       - "--api.insecure=true"
     restart: unless-stopped
     ports:
       - "80:80"
+      - "5672:5672"
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
     networks:
@@ -22,52 +24,43 @@ services:
       - sintor-isp.app="traefik"
       - sintor-isp.app.description="Traefik reverse proxy for ISP"
 
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
+  rabbitmq:
+    image: rabbitmq:3-management
     restart: unless-stopped
-    deploy:
-      replicas: 1
-      resources:
-        limits:
-          memory: 150M
-          cpus: 0.5
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbitmq
+      RABBITMQ_DEFAULT_USER: dev
+      RABBITMQ_DEFAULT_PASS: dev
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    volumes:
+      - syntor-isp-dev-rabbitmq-data:/var/lib/rabbitmq
     networks:
       - syntor-isp-network
     labels:
-      - sintor-isp.app="isp-api"
-      - sintor-isp.app.description="API service for ISP"
-      - traefik.http.routers.api.rule=Host(`api.sintor-isp.local`)
-      - traefik.http.services.api.loadbalancer.server.port=3000
+      - sintor-isp.app="isp-rabbitmq"
+      - sintor-isp.app.description="RabbitMQ service for ISP"
+      # Management UI (HTTP via Traefik)
+      - traefik.http.routers.rabbitmq-ui.rule=Host(`rabbitmq-ui.sintor-isp.local`)
+      - traefik.http.routers.rabbitmq-ui.service=rabbitmq-ui
+      - traefik.http.services.rabbitmq-ui.loadbalancer.server.port=15672
+      # AMQP (TCP via Traefik — sem expor porta no RabbitMQ diretamente)
+      - traefik.tcp.routers.rabbitmq.rule=HostSNI(`*`)
+      - traefik.tcp.routers.rabbitmq.entrypoints=amqp
+      - traefik.tcp.services.rabbitmq.loadbalancer.server.port=5672
 
-  worker-olts:
-    build:
-      context: .
-      dockerfile: apps/worker-olts/Dockerfile
-    restart: unless-stopped
-    # command: "tail -f /dev/null"
-    deploy:
-      replicas: 0
-      resources:
-        limits:
-          memory: 100M
-          cpus: 0.5
-
-  worker-bras:
-    build:
-      context: .
-      dockerfile: apps/worker-bras/Dockerfile
-    restart: unless-stopped
-    # command: "tail -f /dev/null"
-    deploy:
-      replicas: 0
-      resources:
-        limits:
-          memory: 100M
-          cpus: 0.5
 
 networks:
   syntor-isp-network:
     name: syntor-isp-network
     driver: bridge
+
+volumes:
+  syntor-isp-dev-rabbitmq-data:
+    name: syntor-isp-dev-rabbitmq-data
+    driver: local

@@ -1,11 +1,7 @@
-import { createLogger } from "@/logger.js";
-import { decrementInFlight, incrementInFlight } from "@/shutdown.js";
-import {
-  NotificationTypes,
-  TaskTypes,
-  ValidationError,
-} from "@/types/index.js";
 import { Channel } from "amqplib";
+import { createLogger } from "../../logger.js";
+import { decrementInFlight, incrementInFlight } from "../../shutdown.js";
+import { NotificationTypes, TaskTypes, ValidationError } from "../../types/index.js";
 import { NotificationService } from "../notification/service.js";
 import { DeprovisionService } from "./service.js";
 
@@ -25,10 +21,7 @@ export async function startDeprovisionConsumer(
 
       let taskId = "unknown";
       try {
-        const raw = JSON.parse(msg.content.toString()) as Record<
-          string,
-          unknown
-        >;
+        const raw = JSON.parse(msg.content.toString()) as Record<string, unknown>;
         if (typeof raw["task_id"] === "string") taskId = raw["task_id"];
       } catch {
         // ignorar

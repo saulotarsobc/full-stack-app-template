@@ -3,7 +3,6 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 COPY apps/api/package.json ./apps/api/
-COPY apps/worker-bras/package.json ./apps/worker-bras/
 COPY apps/worker-olts/package.json ./apps/worker-olts/
 COPY packages/common/package.json ./packages/common/
 COPY packages/intelbras-8820i/package.json ./packages/intelbras-8820i/

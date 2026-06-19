@@ -1,4 +1,4 @@
-import { Channel, ChannelModel, connect } from "amqplib";
+import { connect, type Channel, type ChannelModel } from "amqplib";
 import { createLogger } from "../logger.js";
 
 const log = createLogger("RABBITMQ");

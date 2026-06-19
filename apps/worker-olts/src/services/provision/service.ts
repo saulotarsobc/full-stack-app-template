@@ -1,9 +1,5 @@
 import { createLogger } from "../../logger.js";
-import {
-  NotificationTypes,
-  TaskTypes,
-  validateRequest,
-} from "../../types/index.js";
+import { NotificationTypes, TaskTypes, validateRequest } from "../../types/index.js";
 import { NotificationService } from "../notification/service.js";
 
 const log = createLogger("PROVISION");

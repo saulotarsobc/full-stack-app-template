@@ -34,5 +34,8 @@
   ],
   "allowScripts": {
     "ssh2@1.17.0": true
+  },
+  "dependencies": {
+    "amqplib": "^2.0.1"
   }
 }

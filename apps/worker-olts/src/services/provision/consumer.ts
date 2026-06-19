@@ -1,11 +1,7 @@
 import { Channel } from "amqplib";
 import { createLogger } from "../../logger.js";
 import { decrementInFlight, incrementInFlight } from "../../shutdown.js";
-import {
-  NotificationTypes,
-  TaskTypes,
-  ValidationError,
-} from "../../types/index.js";
+import { NotificationTypes, TaskTypes, ValidationError } from "../../types/index.js";
 import { NotificationService } from "../notification/service.js";
 import { ProvisionService } from "./service.js";
 
@@ -26,10 +22,7 @@ export async function startProvisionConsumer(
       // Extração best-effort do task_id para logar mesmo com JSON inválido
       let taskId = "unknown";
       try {
-        const raw = JSON.parse(msg.content.toString()) as Record<
-          string,
-          unknown
-        >;
+        const raw = JSON.parse(msg.content.toString()) as Record<string, unknown>;
         if (typeof raw["task_id"] === "string") taskId = raw["task_id"];
       } catch {
         // ignorar — a validação real acontece dentro de service.execute()
