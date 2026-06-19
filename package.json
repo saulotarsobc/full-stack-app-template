@@ -4,6 +4,8 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:api": "turbo run dev --filter=@syntor/isp-api",
+    "dev:worker-bras": "turbo run dev --filter=@syntor/isp-worker-bras",
+    "dev:worker-olts": "turbo run dev --filter=@syntor/isp-worker-olts",
     "build": "turbo run build",
     "build:clean": "rimraf .turbo/cache/ && turbo build",
     "clean": "rimraf .turbo/cache/",
@@ -13,6 +15,7 @@
     "check-types": "turbo run check-types"
   },
   "devDependencies": {
+    "@types/amqplib": "^0.10.8",
     "@types/node": "^26.0.0",
     "orval": "^8.18.0",
     "prettier": "^3.8.4",
