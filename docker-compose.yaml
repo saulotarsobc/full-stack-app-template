@@ -59,6 +59,11 @@ services:
     ports:
       - "5672:5672"
       - "15672:15672"
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512M
 
   api:
     build:
