@@ -1,1 +1,1 @@
-export type OltsModels = 'intelbras_8820i';
+export type OltsModels = "intelbras_8820i";

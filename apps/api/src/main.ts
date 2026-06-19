@@ -1,9 +1,9 @@
-import { Logger, ValidationPipe } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { AppModule } from './app.module';
+import { Logger, ValidationPipe } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { AppModule } from "./app.module";
 
-const logger = new Logger('ApiBootstrap');
+const logger = new Logger("ApiBootstrap");
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -18,12 +18,9 @@ async function bootstrap() {
   );
 
   // Swagger Config
-  const config = new DocumentBuilder()
-    .setTitle('Syntor ISP')
-    .setVersion('0.0.1')
-    .build();
+  const config = new DocumentBuilder().setTitle("Syntor ISP").setVersion("0.0.1").build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, documentFactory);
+  SwaggerModule.setup("docs", app, documentFactory);
 
   // Start App
   await app.listen(process.env.PORT ?? 3000);
@@ -31,9 +28,9 @@ async function bootstrap() {
 
 bootstrap()
   .then(() => {
-    logger.debug('API is running...');
+    logger.debug("API is running...");
   })
   .catch((error) => {
-    logger.error('Error starting API:', error);
+    logger.error("Error starting API:", error);
     process.exit(1);
   });

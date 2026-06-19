@@ -1,12 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { ApiProperty } from '@nestjs/swagger';
+import { Injectable } from "@nestjs/common";
+import { ApiProperty } from "@nestjs/swagger";
 
 export class AppStatusResponseDto {
   @ApiProperty({
-    description: 'Status da aplicação',
+    description: "Status da aplicação",
     type: String,
     isArray: false,
-    example: 'ok',
+    example: "ok",
     nullable: false,
   })
   status: string;
@@ -16,7 +16,7 @@ export class AppStatusResponseDto {
 export class AppService {
   status(): AppStatusResponseDto {
     return {
-      status: 'ok',
+      status: "ok",
     };
   }
 }

@@ -1,1 +1,1 @@
-export type Exchanges = 'olts' | 'bras';
+export type Exchanges = "olts" | "bras";

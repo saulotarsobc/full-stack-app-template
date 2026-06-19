@@ -1,11 +1,6 @@
-export type OltNotificationType =
-  | 'in_progress'
-  | 'success'
-  | 'error'
-  | 'info'
-  | 'warning';
+export type OltNotificationType = "in_progress" | "success" | "error" | "info" | "warning";
 
-export type OltNotificationTaskType = 'provision' | 'deprovision' | 'reboot';
+export type OltNotificationTaskType = "provision" | "deprovision" | "reboot";
 
 export class OltNotificationDto {
   task_id: string;

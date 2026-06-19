@@ -1,6 +1,6 @@
-import { Module } from '@nestjs/common';
-import { DevicesNotificationsService } from './devices-notifications.service';
-import { RabbitmqService } from './rabbitmq.service';
+import { Module } from "@nestjs/common";
+import { DevicesNotificationsService } from "./devices-notifications.service";
+import { RabbitmqService } from "./rabbitmq.service";
 
 @Module({
   imports: [],
