@@ -6,13 +6,13 @@ import { AppHealthResponseDto } from './dtos/app-health-response.dto';
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get()
+  @Get('health')
   health(): AppHealthResponseDto {
     return this.appService.health();
   }
 
   @Post('test')
   async test() {
-    await this.appService.test();
+    return this.appService.test();
   }
 }
