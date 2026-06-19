@@ -1,6 +1,12 @@
-node_modules
 .env
 .turbo
 .vscode
 .gitignore
+.claude
+.git
+.github
+.trae
+
+node_modules
 dist
+build

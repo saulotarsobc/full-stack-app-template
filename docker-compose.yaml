@@ -1,9 +1,39 @@
 services:
+  # traefik:
+  #   image: traefik:v3
+  #   command:
+  #     - "--providers.docker=true"
+  #     - "--entrypoints.web.address=:80"
+  #   ports:
+  #     - "80:80"
+  #   volumes:
+  #     - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          memory: 150M
+          cpus: 0.5
+    # labels:
+    #   - sintor-isp.app="isp-api"
+    #   - sintor-isp.app.description="API service for ISP"
+    #   - traefik.http.routers.api.rule=Host(`api.sintor-isp.local`)
+    #   - traefik.http.services.api.loadbalancer.server.port=3000
+
   worker-olts:
     build:
       context: .
       dockerfile: apps/worker-olts/Dockerfile
     restart: unless-stopped
+    # command: "tail -f /dev/null"
     deploy:
       replicas: 1
       resources:
@@ -16,6 +46,7 @@ services:
       context: .
       dockerfile: apps/worker-bras/Dockerfile
     restart: unless-stopped
+    # command: "tail -f /dev/null"
     deploy:
       replicas: 1
       resources:
