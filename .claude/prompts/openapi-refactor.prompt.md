@@ -3,7 +3,7 @@ name: openapi-refactor
 description: Refatora decorators @ApiProperty em DTOs NestJS seguindo regras estritas de Swagger/OpenAPI.
 argument-hint: Forneça arquivos ou pastas contendo DTOs NestJS.
 agent: agent
-tools: ['vscode', 'read', 'edit', 'search', 'execute']
+tools: ["vscode", "read", "edit", "search", "execute"]
 ---
 
 ---

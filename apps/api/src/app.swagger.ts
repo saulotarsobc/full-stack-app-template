@@ -1,20 +1,20 @@
 import { applyDecorators } from '@nestjs/common';
-import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
-import { AppHealthResponseDto } from './dtos/app-health-response.dto';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { AppStatusResponseDto } from './app.service';
 
 export class AppSwagger {
   static readonly tag = 'App';
 
-  health() {
+  static status() {
     return applyDecorators(
       ApiOperation({
-        summary: 'Checagem de saúde',
-        description:
-          'Verifica se o serviço está saudável e retorna informações sobre o estado do serviço.',
+        summary: 'App status',
+        description: 'Retorna o status da aplicação',
       }),
-      ApiOkResponse({
-        description: 'O serviço está saudável.',
-        type: AppHealthResponseDto,
+      ApiResponse({
+        status: 200,
+        description: 'Status retornado com sucesso',
+        type: AppStatusResponseDto,
       }),
     );
   }

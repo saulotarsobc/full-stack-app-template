@@ -6,11 +6,12 @@
     "dev:api": "turbo run dev --filter=@syntor/isp-api",
     "dev:worker-bras": "turbo run dev --filter=@syntor/isp-worker-bras",
     "dev:worker-olts": "turbo run dev --filter=@syntor/isp-worker-olts",
+    "prisma:generate": "turbo run prisma:generate",
+    "format": "turbo run format",
     "build": "turbo run build",
     "build:clean": "rimraf .turbo/cache/ && turbo build",
     "clean": "rimraf .turbo/cache/",
     "lint": "turbo run lint",
-    "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check-types": "turbo run check-types"
   },

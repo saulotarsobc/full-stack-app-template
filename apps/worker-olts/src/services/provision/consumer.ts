@@ -1,7 +1,7 @@
 import { Channel } from "amqplib";
 import { createLogger } from "../../logger.js";
 import { decrementInFlight, incrementInFlight } from "../../shutdown.js";
-import { NotificationTypes, TaskTypes, ValidationError } from "../../types/index.js";
+import { NotificationTypes, TaskTypes } from "../../types/index.js";
 import { NotificationService } from "../notification/service.js";
 import { ProvisionService } from "./service.js";
 
@@ -33,12 +33,10 @@ export async function startProvisionConsumer(
         ch.ack(msg);
       } catch (err) {
         const errorMsg = err instanceof Error ? err.message : String(err);
-        const isValidation = err instanceof ValidationError;
 
         log.error("Falha ao processar mensagem — enviando para DLQ", {
           task_id: taskId,
           error: errorMsg,
-          validation: isValidation,
         });
 
         // Notifica o chamador que a tarefa falhou

@@ -3,7 +3,7 @@ name: openapi-audit
 description: Audita DTOs NestJS para verificar conformidade com o padrão de @ApiProperty Swagger/OpenAPI.
 argument-hint: Forneça arquivos ou pastas contendo DTOs NestJS ou arquivos .swagger.ts.
 agent: agent
-tools: ['vscode', 'read', 'search']
+tools: ["vscode", "read", "search"]
 ---
 
 ---

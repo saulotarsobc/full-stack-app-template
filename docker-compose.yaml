@@ -1,28 +1,42 @@
 services:
-  traefik:
-    image: traefik:v3
-    command:
-      - "--providers.docker=true"
-      - "--entrypoints.web.address=:80"
-      - "--entrypoints.amqp.address=:5672"
-      - "--api.insecure=true"
+  database:
+    image: mariadb:11.8.3
     restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: dev
+      MARIADB_DATABASE: dev
+      MARIADB_USER: dev
+      MARIADB_PASSWORD: dev
+      TZ: America/Sao_Paulo
     ports:
-      - "80:80"
-      - "5672:5672"
+      - "3306:3306"
     volumes:
-      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - syntor-isp-dev-database-data:/var/lib/mysql
     networks:
-      - syntor-isp-network
+      - syntor-isp-dev-network
+    command:
+      [
+        "--default-authentication-plugin=mysql_native_password",
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci",
+        "--max_connections=300",
+        "--innodb_buffer_pool_size=512M",
+        "--innodb_log_file_size=256M",
+        "--slow_query_log=1",
+        "--slow_query_log_file=/var/lib/mysql/slow-query.log",
+        "--long_query_time=2",
+      ]
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -udev -pdev --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     deploy:
-      replicas: 1
       resources:
         limits:
-          memory: 512M
-          cpus: 2
-    labels:
-      - sintor-isp.app="traefik"
-      - sintor-isp.app.description="Traefik reverse proxy for ISP"
+          cpus: "2"
+          memory: 2G
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -41,26 +55,20 @@ services:
     volumes:
       - syntor-isp-dev-rabbitmq-data:/var/lib/rabbitmq
     networks:
-      - syntor-isp-network
-    labels:
-      - sintor-isp.app="isp-rabbitmq"
-      - sintor-isp.app.description="RabbitMQ service for ISP"
-      # Management UI (HTTP via Traefik)
-      - traefik.http.routers.rabbitmq-ui.rule=Host(`rabbitmq-ui.sintor-isp.local`)
-      - traefik.http.routers.rabbitmq-ui.service=rabbitmq-ui
-      - traefik.http.services.rabbitmq-ui.loadbalancer.server.port=15672
-      # AMQP (TCP via Traefik — sem expor porta no RabbitMQ diretamente)
-      - traefik.tcp.routers.rabbitmq.rule=HostSNI(`*`)
-      - traefik.tcp.routers.rabbitmq.entrypoints=amqp
-      - traefik.tcp.services.rabbitmq.loadbalancer.server.port=5672
-
+      - syntor-isp-dev-network
+    ports:
+      - "5672:5672"
+      - "15672:15672"
 
 networks:
-  syntor-isp-network:
-    name: syntor-isp-network
+  syntor-isp-dev-network:
+    name: syntor-isp-dev-network
     driver: bridge
 
 volumes:
   syntor-isp-dev-rabbitmq-data:
     name: syntor-isp-dev-rabbitmq-data
+    driver: local
+  syntor-isp-dev-database-data:
+    name: syntor-isp-dev-database-data
     driver: local

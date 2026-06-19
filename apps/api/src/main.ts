@@ -1,35 +1,39 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { version } from '../package.json';
 import { AppModule } from './app.module';
 
-const logger = new Logger();
+const logger = new Logger('ApiBootstrap');
 
 async function bootstrap() {
-  // Create the NestJS application
   const app = await NestFactory.create(AppModule);
 
-  // Global pipes
-  app.useGlobalPipes(new ValidationPipe());
+  // Class Transform/Validator
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      forbidNonWhitelisted: true,
+    }),
+  );
 
-  // Swagger setup
+  // Swagger Config
   const config = new DocumentBuilder()
-    .setTitle('Syntor ISP API')
-    .setDescription('The Syntor ISP API details')
-    .setVersion(version)
+    .setTitle('Syntor ISP')
+    .setVersion('0.0.1')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('swagger', app, documentFactory);
+  SwaggerModule.setup('docs', app, documentFactory);
 
-  // Start the server
+  // Start App
   await app.listen(process.env.PORT ?? 3000);
 }
 
 bootstrap()
   .then(() => {
-    logger.debug('>>> API started...');
+    logger.debug('API is running...');
   })
-  .catch(() => {
-    logger.error('>>> API error...');
+  .catch((error) => {
+    logger.error('Error starting API:', error);
+    process.exit(1);
   });

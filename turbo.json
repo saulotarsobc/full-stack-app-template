@@ -16,6 +16,16 @@
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true
+    },
+    "prisma:generate": {
+      "dependsOn": ["^prisma:generate"],
+      "cache": false
+    },
+    "format": {
+      "cache": false
+    },
+    "lint": {
+      "cache": false
     }
   }
 }

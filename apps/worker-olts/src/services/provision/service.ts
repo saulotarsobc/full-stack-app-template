@@ -1,5 +1,5 @@
 import { createLogger } from "../../logger.js";
-import { NotificationTypes, TaskTypes, validateRequest } from "../../types/index.js";
+import { NotificationTypes, TaskTypes } from "../../types/index.js";
 import { NotificationService } from "../notification/service.js";
 
 const log = createLogger("PROVISION");
@@ -17,8 +17,7 @@ export class ProvisionService {
       throw new Error(`JSON inválido: ${err}`);
     }
 
-    const req = validateRequest(parsed);
-    const taskID = req.task_id;
+    const taskID = (parsed as { task_id: string }).task_id;
     // const oltID = req.payload.olt_id;
     // const ontID = req.payload.ont_id;
 
