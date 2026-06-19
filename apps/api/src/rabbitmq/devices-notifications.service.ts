@@ -1,12 +1,16 @@
-import { OltsQueues, safeParseNotification } from "@syntor-isp/common";
 import { Logger, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
+import { OltsQueues, safeParseNotification } from "@syntor-isp/common";
 import { ChannelModel, ConfirmChannel, ConsumeMessage, connect } from "amqplib";
 import { Server } from "socket.io";
 
 @WebSocketGateway({
   namespace: "notifications",
+  cors: {
+    origin: true,
+    credentials: true,
+  },
 })
 export class DevicesNotificationsService implements OnModuleInit {
   private readonly logger = new Logger(DevicesNotificationsService.name);

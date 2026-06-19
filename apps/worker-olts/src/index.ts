@@ -1,10 +1,11 @@
+import { OltsParkingQueues, OltsQueues, TaskTypes } from "@syntor-isp/common";
 import { load } from "./configs/config.js";
 import { driverRegistry } from "./drivers/registry.js";
 import { Logger } from "./logger.js";
 import { connectRabbit } from "./rabbitmq/rabbitmq.js";
 import { NotificationService } from "./services/notification/service.js";
-import { startProvisionConsumer } from "./services/provision/consumer.js";
-import { ProvisionService } from "./services/provision/service.js";
+import { startTaskConsumer } from "./services/task/consumer.js";
+import { TaskService } from "./services/task/service.js";
 import { getInFlight } from "./shutdown.js";
 
 const log = new Logger("MAIN");
@@ -13,9 +14,29 @@ const cfg = load();
 const rmq = await connectRabbit(cfg.rabbitURL);
 
 const notificationService = new NotificationService(rmq.ch);
-const provisionService = new ProvisionService(notificationService, driverRegistry);
+const taskService = new TaskService(notificationService, driverRegistry);
 
-const provisionTag = await startProvisionConsumer(rmq.ch, provisionService, notificationService);
+// Um consumer por tipo de tarefa — provision, deprovision e reboot.
+const consumerTags = await Promise.all([
+  startTaskConsumer(
+    rmq.ch,
+    { queue: OltsQueues.Provision, parkingQueue: OltsParkingQueues.Provision, taskType: TaskTypes.Provision },
+    taskService,
+    notificationService,
+  ),
+  startTaskConsumer(
+    rmq.ch,
+    { queue: OltsQueues.Deprovision, parkingQueue: OltsParkingQueues.Deprovision, taskType: TaskTypes.Deprovision },
+    taskService,
+    notificationService,
+  ),
+  startTaskConsumer(
+    rmq.ch,
+    { queue: OltsQueues.Reboot, parkingQueue: OltsParkingQueues.Reboot, taskType: TaskTypes.Reboot },
+    taskService,
+    notificationService,
+  ),
+]);
 
 log.info("Workers iniciados — aguardando mensagens");
 
@@ -24,7 +45,7 @@ async function shutdown(signal: string): Promise<void> {
   log.info(`Sinal recebido: ${signal} — iniciando shutdown`);
 
   // 1. Parar de aceitar novas mensagens
-  await rmq.ch.cancel(provisionTag);
+  await Promise.all(consumerTags.map((tag) => rmq.ch.cancel(tag)));
   log.info("Consumers cancelados — aguardando mensagens em andamento");
 
   // 2. Aguardar mensagens in-flight (poll a cada 100ms, max 30s)

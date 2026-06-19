@@ -28,7 +28,7 @@ export class MockOltDriver implements OltDriver {
   }
 
   async provision(_input: ProvisionInput, ctx: OltDriverContext): Promise<DriverResult> {
-    await sleep(3000);
+    await sleep(800);
 
     const steps = [
       "Iniciando processo de provisionamento",
@@ -41,7 +41,7 @@ export class MockOltDriver implements OltDriver {
 
     for (let i = 0; i < steps.length; i++) {
       await ctx.progress({ msg: steps[i]!, log: i === 0 ? "" : "INTERLBRAS: ..." });
-      await sleep(2000);
+      await sleep(600);
     }
 
     return { log: "INTERLBRAS: ..." };

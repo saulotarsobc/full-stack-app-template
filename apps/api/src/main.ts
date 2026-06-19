@@ -8,6 +8,13 @@ const logger = new Logger("ApiBootstrap");
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // CORS — permite o front (ex.: http://localhost:3001) consumir a API e o WebSocket.
+  // Ajuste `origin` para os domínios reais em produção.
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
+
   // Class Transform/Validator
   app.useGlobalPipes(
     new ValidationPipe({

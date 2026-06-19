@@ -1,27 +1,29 @@
-import {
-  NotificationTypes,
-  OltsParkingQueues,
-  OltsQueues,
-  TaskTypes,
-  extractTaskId,
-  safeParseEnvelope,
-  type ProvisionEnvelope,
-} from "@syntor-isp/common";
+import { NotificationTypes, TaskType, extractTaskId, safeParseEnvelope } from "@syntor-isp/common";
 import { Channel } from "amqplib";
 import { Logger } from "../../logger.js";
 import { decrementInFlight, incrementInFlight } from "../../shutdown.js";
 import { NotificationService } from "../notification/service.js";
-import { ProvisionService } from "./service.js";
+import { TaskService } from "./service.js";
 
-const log = new Logger("PROVISION");
+export type ConsumerConfig = {
+  queue: string;
+  parkingQueue: string;
+  taskType: TaskType;
+};
 
-export async function startProvisionConsumer(
+// Consumer genérico para qualquer tipo de tarefa OLT (provision/deprovision/reboot).
+// Valida o envelope no boundary; mensagem fora do contrato vai para a parking
+// (não derruba o worker nem re-tenta infinitamente).
+export async function startTaskConsumer(
   ch: Channel,
-  service: ProvisionService,
+  cfg: ConsumerConfig,
+  service: TaskService,
   notifier: NotificationService,
 ): Promise<string> {
+  const log = new Logger(`CONSUMER:${cfg.taskType}`);
+
   const { consumerTag } = await ch.consume(
-    OltsQueues.Provision,
+    cfg.queue,
     async (msg) => {
       if (!msg) return;
 
@@ -30,17 +32,15 @@ export async function startProvisionConsumer(
       try {
         const parsed = safeParseEnvelope(msg.content);
 
-        // Mensagem fora do contrato (JSON/schema inválido ou tarefa errada na fila):
-        // vai para parking — não derruba o worker nem re-tenta infinitamente.
-        if (!parsed.ok || parsed.value.task_type !== TaskTypes.Provision) {
+        if (!parsed.ok || parsed.value.task_type !== cfg.taskType) {
           const taskId = extractTaskId(msg.content);
           const reason = parsed.ok
-            ? `task_type inesperado na fila de provision: ${parsed.value.task_type}`
+            ? `task_type inesperado na fila ${cfg.queue}: ${parsed.value.task_type}`
             : parsed.error;
 
           log.error("Mensagem inválida — enviando para parking", { task_id: taskId, error: reason });
 
-          ch.sendToQueue(OltsParkingQueues.Provision, msg.content, {
+          ch.sendToQueue(cfg.parkingQueue, msg.content, {
             contentType: "application/json",
             deliveryMode: 2,
           });
@@ -48,36 +48,32 @@ export async function startProvisionConsumer(
           return;
         }
 
-        const envelope: ProvisionEnvelope = parsed.value;
+        const env = parsed.value;
 
         try {
-          await service.execute(envelope);
+          await service.execute(env);
           ch.ack(msg);
         } catch (err) {
           const errorMsg = err instanceof Error ? err.message : String(err);
 
           log.error("Falha ao processar mensagem — enviando para DLQ", {
-            task_id: envelope.task_id,
-            trace_id: envelope.trace_id,
+            task_id: env.task_id,
+            trace_id: env.trace_id,
             error: errorMsg,
           });
 
-          // Notifica o chamador que a tarefa falhou
           try {
             await notifier.publish({
-              task_id: envelope.task_id,
-              trace_id: envelope.trace_id,
-              task_type: TaskTypes.Provision,
-              msg: `Erro no provisionamento: ${errorMsg}`,
+              task_id: env.task_id,
+              trace_id: env.trace_id,
+              task_type: cfg.taskType,
+              msg: `Erro: ${errorMsg}`,
               type: NotificationTypes.Error,
             });
           } catch (notifyErr) {
-            log.error("Falha ao publicar notificação de erro", {
-              error: String(notifyErr),
-            });
+            log.error("Falha ao publicar notificação de erro", { error: String(notifyErr) });
           }
 
-          // nack sem requeue — mensagem vai para a DLQ
           ch.nack(msg, false, false);
         }
       } finally {
