@@ -26,6 +26,7 @@
     },
     "/olts/provision": {
       "post": {
+        "description": "Enfileira uma tarefa de provisionamento e retorna o task_id.",
         "operationId": "OltsController_provision",
         "parameters": [],
         "requestBody": {
@@ -40,9 +41,17 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "Tarefa de provisionamento enfileirada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OltsProvisionReponseDto"
+                }
+              }
+            }
           }
         },
+        "summary": "Provisionar OLT",
         "tags": [
           "Olts"
         ]
@@ -50,6 +59,7 @@
     },
     "/olts/deprovision": {
       "post": {
+        "description": "Enfileira uma tarefa de desprovisionamento e retorna o task_id.",
         "operationId": "OltsController_deprovision",
         "parameters": [],
         "requestBody": {
@@ -64,9 +74,17 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "Tarefa de desprovisionamento enfileirada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OltsDeprovisionReponseDto"
+                }
+              }
+            }
           }
         },
+        "summary": "Desprovisionar OLT",
         "tags": [
           "Olts"
         ]
@@ -74,6 +92,7 @@
     },
     "/olts/reboot": {
       "post": {
+        "description": "Enfileira uma tarefa de reboot e retorna o task_id.",
         "operationId": "OltsController_reboot",
         "parameters": [],
         "requestBody": {
@@ -88,9 +107,17 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "Tarefa de reboot enfileirada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OltsRebootResponseDto"
+                }
+              }
+            }
           }
         },
+        "summary": "Reiniciar OLT",
         "tags": [
           "Olts"
         ]
@@ -98,6 +125,7 @@
     },
     "/bras/disconnect": {
       "post": {
+        "description": "Enfileira uma tarefa de desconexão e retorna o task_id.",
         "operationId": "BrasController_disconnect",
         "parameters": [],
         "requestBody": {
@@ -112,9 +140,17 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "Tarefa de desconexão enfileirada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BrasDisconnectResponseDto"
+                }
+              }
+            }
           }
         },
+        "summary": "Desconectar cliente do BRAS",
         "tags": [
           "Bras"
         ]
@@ -178,6 +214,20 @@
           "ont_id"
         ]
       },
+      "OltsProvisionReponseDto": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "ID da tarefa de provisionamento, para consulta posterior",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": false
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
       "OltsDeprovisionDto": {
         "type": "object",
         "properties": {
@@ -197,6 +247,20 @@
         "required": [
           "olt_id",
           "ont_id"
+        ]
+      },
+      "OltsDeprovisionReponseDto": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "ID da tarefa de desprovisionamento, para consulta posterior",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": false
+          }
+        },
+        "required": [
+          "task_id"
         ]
       },
       "OltsRebootDto": {
@@ -220,6 +284,20 @@
           "ont_id"
         ]
       },
+      "OltsRebootResponseDto": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "ID da tarefa de reboot, para consulta posterior",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": false
+          }
+        },
+        "required": [
+          "task_id"
+        ]
+      },
       "BrasDisconnectDto": {
         "type": "object",
         "properties": {
@@ -239,6 +317,20 @@
         "required": [
           "bras_id",
           "client_id"
+        ]
+      },
+      "BrasDisconnectResponseDto": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "ID da tarefa de desconexão, para consulta posterior",
+            "example": "123e4567-e89b-12d3-a456-426614174000",
+            "nullable": false
+          }
+        },
+        "required": [
+          "task_id"
         ]
       }
     }
