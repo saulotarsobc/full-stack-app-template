@@ -10,10 +10,6 @@ interface Props {
 
 const MIN_REPLICAS = 1;
 
-function fmtMB(bytes: number): string {
-  return `${Math.round(bytes / (1024 * 1024))} MB`;
-}
-
 export default function ServiceRow({ svc, onError, onDone }: Props) {
   const [replicas, setReplicas] = useState<string>(
     svc.replicas != null ? String(svc.replicas) : "",
@@ -58,15 +54,6 @@ export default function ServiceRow({ svc, onError, onDone }: Props) {
         ) : (
           <span className="badge">{svc.mode}</span>
         )}
-      </td>
-      <td>
-        <div className="usage">
-          <span>{svc.cpuPercent.toFixed(1)}%</span>
-          <span className="muted">
-            {fmtMB(svc.memBytes)}
-            {svc.memoryMb > 0 && <span className="muted"> / {svc.memoryMb} MB</span>}
-          </span>
-        </div>
       </td>
       <td>
         {isReplicated ? (

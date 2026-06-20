@@ -19,6 +19,7 @@ func NewRouter(d *docker.Service) *gin.Engine {
 	{
 		grp.GET("/healthz", h.Health)
 		grp.GET("/services", h.ListServices)
+		grp.GET("/containers", h.ListContainers)
 		grp.POST("/services/:name/scale", h.ScaleService)
 		grp.PATCH("/services/:name/resources", h.UpdateResources)
 		grp.POST("/services/:name/restart", h.RestartService)

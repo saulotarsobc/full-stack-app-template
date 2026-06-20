@@ -26,6 +26,15 @@ func (h *Handler) ListServices(c *gin.Context) {
 	c.JSON(http.StatusOK, views)
 }
 
+func (h *Handler) ListContainers(c *gin.Context) {
+	stats, err := h.docker.ListContainers(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, stats)
+}
+
 func (h *Handler) ScaleService(c *gin.Context) {
 	var req struct {
 		Replicas uint64 `json:"replicas"`

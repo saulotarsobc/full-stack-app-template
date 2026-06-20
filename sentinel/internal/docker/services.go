@@ -23,56 +23,120 @@ var (
 	ErrMinReplicas = errors.New("minimo de 1 replica (evita derrubar o service)")
 )
 
-// List retorna apenas os services gerenciados (whitelist), com replicas, limites,
-// tasks rodando e uso ao vivo de CPU/RAM.
+// List retorna apenas os services gerenciados (whitelist), com replicas, limites
+// e contagem de tasks rodando. (Uso ao vivo fica no endpoint de containers.)
 func (s *Service) List(ctx context.Context) ([]ServiceView, error) {
-	services, err := s.cli.ServiceList(ctx, types.ServiceListOptions{})
+	managed, err := s.managedServices(ctx)
 	if err != nil {
 		return nil, err
 	}
 
-	// filtra para os gerenciados e indexa por ID
+	running := map[string]int{}
+	if tasks, terr := s.runningTasks(ctx); terr == nil {
+		for _, t := range tasks {
+			if _, ok := managed[t.ServiceID]; ok {
+				running[t.ServiceID]++
+			}
+		}
+	}
+
+	views := make([]ServiceView, 0, len(managed))
+	for id, svc := range managed {
+		views = append(views, toView(svc, running[id]))
+	}
+	sort.Slice(views, func(i, j int) bool { return views[i].Name < views[j].Name })
+	return views, nil
+}
+
+// ListContainers retorna o uso ao vivo de CPU/RAM por container (replica) dos
+// services gerenciados.
+func (s *Service) ListContainers(ctx context.Context) ([]ContainerStat, error) {
+	managed, err := s.managedServices(ctx)
+	if err != nil {
+		return nil, err
+	}
+	tasks, err := s.runningTasks(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	type entry struct {
+		svcID string
+		cid   string
+		slot  int
+	}
+	var entries []entry
+	var cids []string
+	for _, t := range tasks {
+		if _, ok := managed[t.ServiceID]; !ok {
+			continue
+		}
+		cs := t.Status.ContainerStatus
+		if cs == nil || cs.ContainerID == "" {
+			continue
+		}
+		entries = append(entries, entry{svcID: t.ServiceID, cid: cs.ContainerID, slot: t.Slot})
+		cids = append(cids, cs.ContainerID)
+	}
+
+	stats := s.statsForContainers(ctx, cids)
+
+	out := make([]ContainerStat, 0, len(entries))
+	for _, e := range entries {
+		svc := managed[e.svcID]
+		short := shortName(svc.Spec.Name, svc.Spec.Labels[stackLabel])
+		cpus, memLimit := limitsOf(svc)
+		st := stats[e.cid]
+		out = append(out, ContainerStat{
+			Service:       svc.Spec.Name,
+			ShortService:  short,
+			Replica:       e.slot,
+			Label:         fmt.Sprintf("%s.%d", short, e.slot),
+			ContainerID:   shortID(e.cid),
+			CPUPercent:    st.cpuPercent,
+			CPUsLimit:     cpus,
+			MemBytes:      st.memBytes,
+			MemLimitBytes: memLimit,
+		})
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].ShortService != out[j].ShortService {
+			return out[i].ShortService < out[j].ShortService
+		}
+		return out[i].Replica < out[j].Replica
+	})
+	return out, nil
+}
+
+// managedServices lista os services e devolve so os da whitelist, indexados por ID.
+func (s *Service) managedServices(ctx context.Context) (map[string]swarm.Service, error) {
+	services, err := s.cli.ServiceList(ctx, types.ServiceListOptions{})
+	if err != nil {
+		return nil, err
+	}
 	managed := make(map[string]swarm.Service)
 	for _, svc := range services {
 		if s.isManaged(svc) {
 			managed[svc.ID] = svc
 		}
 	}
+	return managed, nil
+}
 
-	// tasks rodando -> contagem + container IDs por service (so dos gerenciados)
-	running := map[string]int{}
-	svcContainers := map[string][]string{}
+func (s *Service) runningTasks(ctx context.Context) ([]swarm.Task, error) {
 	f := filters.NewArgs()
 	f.Add("desired-state", "running")
-	tasks, terr := s.cli.TaskList(ctx, types.TaskListOptions{Filters: f})
-	if terr == nil {
-		for _, t := range tasks {
-			if _, ok := managed[t.ServiceID]; !ok {
-				continue
-			}
-			if t.Status.State != swarm.TaskStateRunning {
-				continue
-			}
-			running[t.ServiceID]++
-			if cs := t.Status.ContainerStatus; cs != nil && cs.ContainerID != "" {
-				svcContainers[t.ServiceID] = append(svcContainers[t.ServiceID], cs.ContainerID)
-			}
+	tasks, err := s.cli.TaskList(ctx, types.TaskListOptions{Filters: f})
+	if err != nil {
+		return nil, err
+	}
+	out := tasks[:0]
+	for _, t := range tasks {
+		if t.Status.State == swarm.TaskStateRunning {
+			out = append(out, t)
 		}
 	}
-
-	stats := s.collectStats(ctx, svcContainers)
-
-	views := make([]ServiceView, 0, len(managed))
-	for id, svc := range managed {
-		v := toView(svc, running[id])
-		if st, ok := stats[id]; ok {
-			v.CPUPercent = st.cpuPercent
-			v.MemBytes = st.memBytes
-		}
-		views = append(views, v)
-	}
-	sort.Slice(views, func(i, j int) bool { return views[i].Name < views[j].Name })
-	return views, nil
+	return out, nil
 }
 
 func toView(svc swarm.Service, running int) ServiceView {
@@ -90,10 +154,9 @@ func toView(svc swarm.Service, running int) ServiceView {
 	case svc.Spec.Mode.Global != nil:
 		v.Mode = "global"
 	}
-	if r := svc.Spec.TaskTemplate.Resources; r != nil && r.Limits != nil {
-		v.CPUs = float64(r.Limits.NanoCPUs) / 1e9
-		v.MemoryMB = r.Limits.MemoryBytes / (1 << 20)
-	}
+	cpus, memLimit := limitsOf(svc)
+	v.CPUs = cpus
+	v.MemoryMB = memLimit / (1 << 20)
 	if !svc.UpdatedAt.IsZero() {
 		v.UpdatedAt = svc.UpdatedAt.UTC().Format(time.RFC3339)
 	}
@@ -173,14 +236,9 @@ func (s *Service) Restart(ctx context.Context, name string) error {
 	return err
 }
 
-// isManaged decide se o service esta na whitelist (match no nome curto, sem o
-// prefixo do stack). Padrao terminado em "*" e prefixo; senao match exato.
+// isManaged decide se o service esta na whitelist (match no nome curto).
 func (s *Service) isManaged(svc swarm.Service) bool {
-	stack := svc.Spec.Labels[stackLabel]
-	short := svc.Spec.Name
-	if stack != "" {
-		short = strings.TrimPrefix(short, stack+"_")
-	}
+	short := shortName(svc.Spec.Name, svc.Spec.Labels[stackLabel])
 	for _, p := range s.managed {
 		if strings.HasSuffix(p, "*") {
 			if strings.HasPrefix(short, strings.TrimSuffix(p, "*")) {
@@ -191,6 +249,28 @@ func (s *Service) isManaged(svc swarm.Service) bool {
 		}
 	}
 	return false
+}
+
+func limitsOf(svc swarm.Service) (cpus float64, memBytes int64) {
+	if r := svc.Spec.TaskTemplate.Resources; r != nil && r.Limits != nil {
+		cpus = float64(r.Limits.NanoCPUs) / 1e9
+		memBytes = r.Limits.MemoryBytes
+	}
+	return
+}
+
+func shortName(fullName, stack string) string {
+	if stack != "" {
+		return strings.TrimPrefix(fullName, stack+"_")
+	}
+	return fullName
+}
+
+func shortID(id string) string {
+	if len(id) > 12 {
+		return id[:12]
+	}
+	return id
 }
 
 func shortImage(img string) string {

@@ -1,19 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import type { ServiceView } from "./types";
-import { listServices } from "./api";
+import type { ServiceView, ContainerStat } from "./types";
+import { listServices, listContainers } from "./api";
 import ServiceRow from "./components/ServiceRow";
+import ContainerBars from "./components/ContainerBars";
 
-const POLL_MS = 3000;
+const POLL_MS = 2500;
 
 export default function App() {
   const [services, setServices] = useState<ServiceView[]>([]);
+  const [containers, setContainers] = useState<ContainerStat[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
-      const data = await listServices();
-      setServices(data);
+      const [svcs, conts] = await Promise.all([listServices(), listContainers()]);
+      setServices(svcs);
+      setContainers(conts);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -48,7 +51,6 @@ export default function App() {
             <th>Stack</th>
             <th>Serviço</th>
             <th>Réplicas</th>
-            <th>Uso (CPU / RAM)</th>
             <th>Escala</th>
             <th>Recursos (limites)</th>
             <th></th>
@@ -56,16 +58,11 @@ export default function App() {
         </thead>
         <tbody>
           {services.map((svc) => (
-            <ServiceRow
-              key={svc.id}
-              svc={svc}
-              onError={setError}
-              onDone={refresh}
-            />
+            <ServiceRow key={svc.id} svc={svc} onError={setError} onDone={refresh} />
           ))}
           {loaded && services.length === 0 && (
             <tr>
-              <td colSpan={7} className="muted center">
+              <td colSpan={6} className="muted center">
                 Nenhum serviço encontrado.
               </td>
             </tr>
@@ -73,8 +70,11 @@ export default function App() {
         </tbody>
       </table>
 
+      <ContainerBars stats={containers} />
+
       <footer className="muted">
-        Atualiza a cada {POLL_MS / 1000}s · {services.length} serviço(s)
+        Atualiza a cada {POLL_MS / 1000}s · {services.length} serviço(s) ·{" "}
+        {containers.length} container(s)
       </footer>
     </div>
   );

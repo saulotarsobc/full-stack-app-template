@@ -1,4 +1,4 @@
-import type { ServiceView } from "./types";
+import type { ServiceView, ContainerStat } from "./types";
 
 const base = "/api";
 
@@ -13,6 +13,12 @@ async function errText(r: Response): Promise<string> {
 
 export async function listServices(): Promise<ServiceView[]> {
   const r = await fetch(`${base}/services`);
+  if (!r.ok) throw new Error(await errText(r));
+  return r.json();
+}
+
+export async function listContainers(): Promise<ContainerStat[]> {
+  const r = await fetch(`${base}/containers`);
   if (!r.ok) throw new Error(await errText(r));
   return r.json();
 }

@@ -8,7 +8,17 @@ export interface ServiceView {
   runningTasks: number;
   cpus: number;
   memoryMb: number;
-  cpuPercent: number;
-  memBytes: number;
   updatedAt?: string;
+}
+
+export interface ContainerStat {
+  service: string;
+  shortService: string;
+  replica: number;
+  label: string;
+  containerId: string;
+  cpuPercent: number;
+  cpusLimit: number;
+  memBytes: number;
+  memLimitBytes: number;
 }

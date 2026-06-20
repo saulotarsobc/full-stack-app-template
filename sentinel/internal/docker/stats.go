@@ -26,12 +26,12 @@ type liveStat struct {
 	memBytes   int64
 }
 
-// collectStats le os stats (one-shot) de cada container em paralelo e agrega por
-// service. O %CPU vem do delta contra a amostra anterior (cacheada), no estilo
-// `docker stats` — primeiro poll de um container retorna 0% (sem baseline).
-func (s *Service) collectStats(ctx context.Context, svcContainers map[string][]string) map[string]liveStat {
+// statsForContainers le os stats (one-shot) de cada container em paralelo e
+// retorna o uso por container. O %CPU vem do delta contra a amostra anterior
+// (cacheada), no estilo `docker stats` — primeiro poll de um container retorna
+// 0% (sem baseline).
+func (s *Service) statsForContainers(ctx context.Context, cids []string) map[string]liveStat {
 	type item struct {
-		svc string
 		cid string
 		raw rawStat
 		ok  bool
@@ -39,15 +39,13 @@ func (s *Service) collectStats(ctx context.Context, svcContainers map[string][]s
 
 	var wg sync.WaitGroup
 	ch := make(chan item)
-	for svc, cids := range svcContainers {
-		for _, cid := range cids {
-			wg.Add(1)
-			go func(svc, cid string) {
-				defer wg.Done()
-				raw, ok := s.readOne(ctx, cid)
-				ch <- item{svc: svc, cid: cid, raw: raw, ok: ok}
-			}(svc, cid)
-		}
+	for _, cid := range cids {
+		wg.Add(1)
+		go func(cid string) {
+			defer wg.Done()
+			raw, ok := s.readOne(ctx, cid)
+			ch <- item{cid: cid, raw: raw, ok: ok}
+		}(cid)
 	}
 	go func() { wg.Wait(); close(ch) }()
 
@@ -58,7 +56,7 @@ func (s *Service) collectStats(ctx context.Context, svcContainers map[string][]s
 		}
 	}
 
-	agg := map[string]liveStat{}
+	out := make(map[string]liveStat, len(items))
 	newPrev := make(map[string]cpuSample, len(items))
 
 	s.mu.Lock()
@@ -74,15 +72,11 @@ func (s *Service) collectStats(ctx context.Context, svcContainers map[string][]s
 			}
 		}
 		newPrev[it.cid] = cur
-
-		a := agg[it.svc]
-		a.cpuPercent += pct
-		a.memBytes += it.raw.memBytes
-		agg[it.svc] = a
+		out[it.cid] = liveStat{cpuPercent: pct, memBytes: it.raw.memBytes}
 	}
 	// substitui o cache (poda containers que sumiram)
 	s.prevCPU = newPrev
-	return agg
+	return out
 }
 
 func (s *Service) readOne(ctx context.Context, cid string) (rawStat, bool) {
