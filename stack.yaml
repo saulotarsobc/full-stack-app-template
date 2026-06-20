@@ -81,10 +81,10 @@ services:
       retries: 10
       start_period: 20s
     deploy:
-      resources:
-        limits:
-          cpus: "2"
-          memory: 2G
+      # resources:
+      #   limits:
+      #     cpus: "2"
+      #     memory: 2G
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -114,10 +114,10 @@ services:
         - "traefik.http.routers.rabbitmqui.rule=Host(`rabbitmq-ui.sintor-isp.local`)"
         - "traefik.http.routers.rabbitmqui.entrypoints=web"
         - "traefik.http.services.rabbitmqui.loadbalancer.server.port=15672"
-      resources:
-        limits:
-          cpus: "2"
-          memory: 2G
+      # resources:
+      #   limits:
+      #     cpus: "2"
+      #     memory: 2G
 
   api:
     build:
@@ -142,10 +142,10 @@ services:
         - "traefik.http.routers.api.rule=Host(`api.sintor-isp.local`)"
         - "traefik.http.routers.api.entrypoints=web"
         - "traefik.http.services.api.loadbalancer.server.port=3000"
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 256M
+      # resources:
+      #   limits:
+      #     cpus: "0.5"
+      #     memory: 256M
 
   worker-olts:
     build:
@@ -159,10 +159,10 @@ services:
       - syntor-isp-dev-network
     deploy:
       replicas: 1
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 256M
+      # resources:
+      #   limits:
+      #     cpus: "0.5"
+      #     memory: 256M
 
   web:
     build:
@@ -180,10 +180,10 @@ services:
         - "traefik.http.routers.web.rule=Host(`web.sintor-isp.local`)"
         - "traefik.http.routers.web.entrypoints=web"
         - "traefik.http.services.web.loadbalancer.server.port=3001"
-      resources:
-        limits:
-          cpus: "2"
-          memory: 2G
+      # resources:
+      #   limits:
+      #     cpus: "2"
+      #     memory: 2G
 
   # Control plane (Go + Gin + Docker SDK + UI React embedada).
   # Fala com o daemon via docker.sock (RW: ServiceUpdate escreve) para listar,
