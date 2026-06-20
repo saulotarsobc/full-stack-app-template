@@ -26,6 +26,10 @@
     },
     "lint": {
       "cache": false
+    },
+    "orval": {
+      "dependsOn": ["^orval"],
+      "cache": false
     }
   }
 }
