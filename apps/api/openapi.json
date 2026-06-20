@@ -1,0 +1,246 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/status": {
+      "get": {
+        "description": "Retorna o status da aplicação",
+        "operationId": "AppController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Status retornado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppStatusResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "App status",
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/olts/provision": {
+      "post": {
+        "operationId": "OltsController_provision",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OltsProvisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Olts"
+        ]
+      }
+    },
+    "/olts/deprovision": {
+      "post": {
+        "operationId": "OltsController_deprovision",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OltsDeprovisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Olts"
+        ]
+      }
+    },
+    "/olts/reboot": {
+      "post": {
+        "operationId": "OltsController_reboot",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OltsRebootDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Olts"
+        ]
+      }
+    },
+    "/bras/disconnect": {
+      "post": {
+        "operationId": "BrasController_disconnect",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrasDisconnectDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Bras"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Scalar NestJS API",
+    "description": "Projeto de exemplo utilizando NestJS com Scalar para documentação.",
+    "version": "0.0.1",
+    "contact": {
+      "name": "Saulo Costa",
+      "url": "https://example.com/support",
+      "email": "saulotarsobc@gmail.com"
+    }
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "JWT": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Token JWT"
+      }
+    },
+    "schemas": {
+      "AppStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "Status da aplicação",
+            "example": "ok",
+            "nullable": false
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "OltsProvisionDto": {
+        "type": "object",
+        "properties": {
+          "olt_id": {
+            "type": "string",
+            "description": "ID da OLT a ser provisionada",
+            "example": "aaaa1111-2222-3333-4444-555555555555",
+            "nullable": false
+          },
+          "ont_id": {
+            "type": "string",
+            "description": "ID da ONT a ser provisionada",
+            "example": "bbbb2222-3333-4444-5555-666666666666",
+            "nullable": false
+          }
+        },
+        "required": [
+          "olt_id",
+          "ont_id"
+        ]
+      },
+      "OltsDeprovisionDto": {
+        "type": "object",
+        "properties": {
+          "olt_id": {
+            "type": "string",
+            "description": "ID da OLT a ser desprovisionada",
+            "example": "aaaa1111-2222-3333-4444-555555555555",
+            "nullable": false
+          },
+          "ont_id": {
+            "type": "string",
+            "description": "ID da ONT a ser desprovisionada",
+            "example": "bbbb2222-3333-4444-5555-666666666666",
+            "nullable": false
+          }
+        },
+        "required": [
+          "olt_id",
+          "ont_id"
+        ]
+      },
+      "OltsRebootDto": {
+        "type": "object",
+        "properties": {
+          "olt_id": {
+            "type": "string",
+            "description": "ID da OLT",
+            "example": "aaaa1111-2222-3333-4444-555555555555",
+            "nullable": false
+          },
+          "ont_id": {
+            "type": "string",
+            "description": "ID da ONT a ser rebootada",
+            "example": "bbbb2222-3333-4444-5555-666666666666",
+            "nullable": false
+          }
+        },
+        "required": [
+          "olt_id",
+          "ont_id"
+        ]
+      },
+      "BrasDisconnectDto": {
+        "type": "object",
+        "properties": {
+          "bras_id": {
+            "type": "string",
+            "description": "ID da BRAS onde o cliente está conectado",
+            "example": "aaaa1111-2222-3333-4444-555555555555",
+            "nullable": false
+          },
+          "client_id": {
+            "type": "string",
+            "description": "ID do cliente a ser desconectado",
+            "example": "bbbb2222-3333-4444-5555-666666666666",
+            "nullable": false
+          }
+        },
+        "required": [
+          "bras_id",
+          "client_id"
+        ]
+      }
+    }
+  }
+}
