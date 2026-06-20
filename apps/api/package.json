@@ -17,8 +17,8 @@
     "prisma:pull": "prisma db pull",
     "typeorm": "typeorm-ts-node-commonjs",
     "migrate": "ts-node ./scripts/migrate.ts",
-    "migrate:up": "ts-node --transpile-only ./node_modules/typeorm/cli.js migration:run -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate",
-    "migrate:down": "ts-node --transpile-only ./node_modules/typeorm/cli.js migration:revert -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate",
+    "migrate:up": "typeorm-ts-node-commonjs migration:run -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate",
+    "migrate:down": "typeorm-ts-node-commonjs migration:revert -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate",
     "generate-openapi": "npx ts-node -r tsconfig-paths/register scripts/generate-openapi.ts",
     "orval": "npm run generate-openapi && orval"
   },

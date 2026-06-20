@@ -1,11 +1,11 @@
-import { TableColumn } from 'typeorm';
+import { TableColumn } from "typeorm";
 
-export const idColumn = (name = 'id') => {
+export const idColumn = (name = "id") => {
   return {
     name,
-    type: 'int',
+    type: "int",
     isPrimary: true,
     isGenerated: true,
-    generationStrategy: 'increment',
+    generationStrategy: "increment",
   } as TableColumn;
 };
