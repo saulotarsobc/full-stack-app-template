@@ -23,7 +23,7 @@ export type Intelbras8820iGponOnuStatus = {
 };
 
 export type Intelbras8820iConfig = {
-  ip: string;
+  host: string;
   port: number;
   user: string;
   password: string;

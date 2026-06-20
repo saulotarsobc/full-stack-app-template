@@ -195,11 +195,11 @@ export class OltsService {
 
   private async intelbras8820iStatus(olt: Olt): Promise<OltStatusResponseDto> {
     const driver = new Intelbras8820i({
-      ip: olt.host,
+      host: olt.host,
       port: olt.port,
       user: olt.user,
       password: this.vault.decrypt(olt.password),
-      protocol: olt.protocol as "ssh" | "telnet",
+      protocol: olt.protocol,
       timeout: olt.timeout ?? undefined,
     });
 

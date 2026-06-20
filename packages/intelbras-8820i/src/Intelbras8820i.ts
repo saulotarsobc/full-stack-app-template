@@ -14,7 +14,7 @@ import {
 } from "./types";
 
 export class Intelbras8820i {
-  private ip: string;
+  private host: string;
   private port: number;
   private user: string;
   private password: string;
@@ -24,7 +24,7 @@ export class Intelbras8820i {
   private timeout: number;
 
   constructor(config: Intelbras8820iConfig) {
-    this.ip = config.ip;
+    this.host = config.host;
     this.port = config.port;
     this.user = config.user;
     this.password = config.password;
@@ -51,7 +51,7 @@ export class Intelbras8820i {
         })
         .on("error", reject)
         .connect({
-          host: this.ip,
+          host: this.host,
           port: this.port,
           username: this.user,
           password: this.password,
@@ -63,7 +63,7 @@ export class Intelbras8820i {
     const client = new Telnet();
 
     await client.connect({
-      host: this.ip,
+      host: this.host,
       port: this.port,
       loginPrompt: /login:\s*$/,
       passwordPrompt: /Password:\s*$/,
