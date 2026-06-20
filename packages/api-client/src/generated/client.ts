@@ -1,9 +1,13 @@
 import type {
   AppStatusResponseDto,
   BrasDisconnectDto,
+  BrasDisconnectResponseDto,
   OltsDeprovisionDto,
+  OltsDeprovisionReponseDto,
   OltsProvisionDto,
-  OltsRebootDto
+  OltsProvisionReponseDto,
+  OltsRebootDto,
+  OltsRebootResponseDto
 } from './client.schemas.js';
 
 import { axiosMutator } from '../axios.mutator.js';
@@ -25,10 +29,14 @@ export const appControllerStatus = (
       options);
     }
 
+/**
+ * Enfileira uma tarefa de provisionamento e retorna o task_id.
+ * @summary Provisionar OLT
+ */
 export const oltsControllerProvision = (
     oltsProvisionDto: OltsProvisionDto,
- options?: SecondParameter<typeof axiosMutator<void>>,) => {
-      return axiosMutator<void>(
+ options?: SecondParameter<typeof axiosMutator<OltsProvisionReponseDto>>,) => {
+      return axiosMutator<OltsProvisionReponseDto>(
       {url: `/olts/provision`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: oltsProvisionDto
@@ -36,10 +44,14 @@ export const oltsControllerProvision = (
       options);
     }
 
+/**
+ * Enfileira uma tarefa de desprovisionamento e retorna o task_id.
+ * @summary Desprovisionar OLT
+ */
 export const oltsControllerDeprovision = (
     oltsDeprovisionDto: OltsDeprovisionDto,
- options?: SecondParameter<typeof axiosMutator<void>>,) => {
-      return axiosMutator<void>(
+ options?: SecondParameter<typeof axiosMutator<OltsDeprovisionReponseDto>>,) => {
+      return axiosMutator<OltsDeprovisionReponseDto>(
       {url: `/olts/deprovision`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: oltsDeprovisionDto
@@ -47,10 +59,14 @@ export const oltsControllerDeprovision = (
       options);
     }
 
+/**
+ * Enfileira uma tarefa de reboot e retorna o task_id.
+ * @summary Reiniciar OLT
+ */
 export const oltsControllerReboot = (
     oltsRebootDto: OltsRebootDto,
- options?: SecondParameter<typeof axiosMutator<void>>,) => {
-      return axiosMutator<void>(
+ options?: SecondParameter<typeof axiosMutator<OltsRebootResponseDto>>,) => {
+      return axiosMutator<OltsRebootResponseDto>(
       {url: `/olts/reboot`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: oltsRebootDto
@@ -58,10 +74,14 @@ export const oltsControllerReboot = (
       options);
     }
 
+/**
+ * Enfileira uma tarefa de desconexão e retorna o task_id.
+ * @summary Desconectar cliente do BRAS
+ */
 export const brasControllerDisconnect = (
     brasDisconnectDto: BrasDisconnectDto,
- options?: SecondParameter<typeof axiosMutator<void>>,) => {
-      return axiosMutator<void>(
+ options?: SecondParameter<typeof axiosMutator<BrasDisconnectResponseDto>>,) => {
+      return axiosMutator<BrasDisconnectResponseDto>(
       {url: `/bras/disconnect`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: brasDisconnectDto

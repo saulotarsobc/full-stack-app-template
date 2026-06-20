@@ -1,10 +1,28 @@
 "use client";
 
+import {
+  configureApiClient,
+  oltsControllerDeprovision,
+  oltsControllerProvision,
+  oltsControllerReboot,
+} from "@syntor-isp/api-client";
 import type { NotificationMessage } from "@syntor-isp/common";
 import { useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
+
+// Aponta a instância axios compartilhada da lib para a API. O mutator já injeta
+// Authorization quando um getToken for configurado (fluxo autenticado futuro).
+configureApiClient({ baseURL: API_URL });
+
+// Mapeia o tipo de tarefa para a função tipada gerada pelo Orval. As três
+// aceitam o mesmo payload ({ olt_id, ont_id }) e devolvem { task_id }.
+const TASK_FN: Record<TaskType, (dto: { olt_id: string; ont_id: string }) => Promise<{ task_id: string }>> = {
+  provision: oltsControllerProvision,
+  deprovision: oltsControllerDeprovision,
+  reboot: oltsControllerReboot,
+};
 
 // crypto.randomUUID() só existe em secure context (HTTPS ou localhost). Em HTTP
 // num domínio custom (ex. http://web.sintor-isp.local) ele é undefined; cai no
@@ -75,15 +93,10 @@ export default function Home() {
     const socket = socketRef.current;
     if (!socket) return;
 
-    // dispara `quantity` tarefas do tipo em paralelo; cada uma devolve um task_id
+    // dispara `quantity` tarefas do tipo em paralelo via client tipado da lib;
+    // cada chamada devolve { task_id }.
     const responses = await Promise.all(
-      Array.from({ length: quantity }, () =>
-        fetch(`${API_URL}/olts/${type}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ olt_id: uuid(), ont_id: uuid() }),
-        }).then((r) => r.json() as Promise<{ task_id: string }>),
-      ),
+      Array.from({ length: quantity }, () => TASK_FN[type]({ olt_id: uuid(), ont_id: uuid() })),
     );
 
     const ids = responses.map((r) => r.task_id);
