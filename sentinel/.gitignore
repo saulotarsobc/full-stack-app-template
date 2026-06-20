@@ -1,0 +1,4 @@
+web/node_modules/
+# binarios Go locais
+/sentinel
+*.exe
