@@ -196,6 +196,9 @@ services:
       LISTEN_ADDR: ":8088"
       # FromEnv honra isso: fixa a API em 1.51 (daemon Docker 29 tem teto 1.54).
       DOCKER_API_VERSION: "1.51"
+      # Whitelist: so estes services aparecem e podem ser controlados (match no nome
+      # curto, sem o prefixo do stack; "*" = prefixo). api, web e os workers.
+      SENTINEL_MANAGED: "api,web,worker*"
       TZ: America/Sao_Paulo
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
