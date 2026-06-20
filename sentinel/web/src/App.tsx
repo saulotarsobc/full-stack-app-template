@@ -48,6 +48,7 @@ export default function App() {
             <th>Stack</th>
             <th>Serviço</th>
             <th>Réplicas</th>
+            <th>Uso (CPU / RAM)</th>
             <th>Escala</th>
             <th>Recursos (limites)</th>
             <th></th>
@@ -64,7 +65,7 @@ export default function App() {
           ))}
           {loaded && services.length === 0 && (
             <tr>
-              <td colSpan={6} className="muted center">
+              <td colSpan={7} className="muted center">
                 Nenhum serviço encontrado.
               </td>
             </tr>

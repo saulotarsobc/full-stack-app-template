@@ -8,5 +8,7 @@ export interface ServiceView {
   runningTasks: number;
   cpus: number;
   memoryMb: number;
+  cpuPercent: number;
+  memBytes: number;
   updatedAt?: string;
 }

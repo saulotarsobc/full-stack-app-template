@@ -122,6 +122,13 @@ tbody tr:last-child td {
   align-items: center;
 }
 
+.usage {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
 input {
   background: #0d1117;
   border: 1px solid var(--border);

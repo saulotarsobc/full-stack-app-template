@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -33,12 +34,7 @@ func (h *Handler) ScaleService(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "body invalido: " + err.Error()})
 		return
 	}
-	if err := h.docker.Scale(c.Request.Context(), c.Param("name"), req.Replicas); err != nil {
-		// 409: conflito de versao (out of sequence) ou service nao replicado
-		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
-		return
-	}
-	c.Status(http.StatusNoContent)
+	h.respond(c, h.docker.Scale(c.Request.Context(), c.Param("name"), req.Replicas))
 }
 
 func (h *Handler) UpdateResources(c *gin.Context) {
@@ -50,17 +46,24 @@ func (h *Handler) UpdateResources(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "body invalido: " + err.Error()})
 		return
 	}
-	if err := h.docker.UpdateResources(c.Request.Context(), c.Param("name"), req.CPUs, req.Memory); err != nil {
-		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
-		return
-	}
-	c.Status(http.StatusNoContent)
+	h.respond(c, h.docker.UpdateResources(c.Request.Context(), c.Param("name"), req.CPUs, req.Memory))
 }
 
 func (h *Handler) RestartService(c *gin.Context) {
-	if err := h.docker.Restart(c.Request.Context(), c.Param("name")); err != nil {
+	h.respond(c, h.docker.Restart(c.Request.Context(), c.Param("name")))
+}
+
+// respond mapeia os erros do dominio para status HTTP.
+func (h *Handler) respond(c *gin.Context, err error) {
+	switch {
+	case err == nil:
+		c.Status(http.StatusNoContent)
+	case errors.Is(err, docker.ErrNotManaged):
+		c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+	case errors.Is(err, docker.ErrMinReplicas):
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	default:
+		// inclui conflito de versao (out of sequence) e service nao replicado
 		c.JSON(http.StatusConflict, gin.H{"error": err.Error()})
-		return
 	}
-	c.Status(http.StatusNoContent)
 }

@@ -18,10 +18,11 @@ import (
 func main() {
 	cfg := config.Load()
 
-	d, err := docker.New()
+	d, err := docker.New(cfg.Managed)
 	if err != nil {
 		log.Fatalf("docker client: %v", err)
 	}
+	log.Printf("services gerenciados: %v", cfg.Managed)
 	defer d.Close()
 
 	srv := &http.Server{

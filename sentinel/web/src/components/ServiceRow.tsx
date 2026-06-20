@@ -8,6 +8,12 @@ interface Props {
   onDone: () => void;
 }
 
+const MIN_REPLICAS = 1;
+
+function fmtMB(bytes: number): string {
+  return `${Math.round(bytes / (1024 * 1024))} MB`;
+}
+
 export default function ServiceRow({ svc, onError, onDone }: Props) {
   const [replicas, setReplicas] = useState<string>(
     svc.replicas != null ? String(svc.replicas) : "",
@@ -34,6 +40,8 @@ export default function ServiceRow({ svc, onError, onDone }: Props) {
 
   const desired = svc.replicas ?? 0;
   const converged = isReplicated && svc.runningTasks === desired;
+  const replicasNum = Number(replicas);
+  const scaleInvalid = replicas === "" || replicasNum < MIN_REPLICAS;
 
   return (
     <tr>
@@ -52,18 +60,28 @@ export default function ServiceRow({ svc, onError, onDone }: Props) {
         )}
       </td>
       <td>
+        <div className="usage">
+          <span>{svc.cpuPercent.toFixed(1)}%</span>
+          <span className="muted">
+            {fmtMB(svc.memBytes)}
+            {svc.memoryMb > 0 && <span className="muted"> / {svc.memoryMb} MB</span>}
+          </span>
+        </div>
+      </td>
+      <td>
         {isReplicated ? (
           <div className="inline">
             <input
               type="number"
-              min={0}
+              min={MIN_REPLICAS}
               value={replicas}
               disabled={busy}
               onChange={(e) => setReplicas(e.target.value)}
             />
             <button
-              disabled={busy || replicas === ""}
-              onClick={() => run(() => scaleService(svc.name, Number(replicas)))}
+              disabled={busy || scaleInvalid}
+              title={scaleInvalid ? `mínimo de ${MIN_REPLICAS} réplica` : ""}
+              onClick={() => run(() => scaleService(svc.name, replicasNum))}
             >
               Escalar
             </button>

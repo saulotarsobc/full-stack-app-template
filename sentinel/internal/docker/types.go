@@ -11,5 +11,8 @@ type ServiceView struct {
 	RunningTasks int     `json:"runningTasks"`
 	CPUs         float64 `json:"cpus"`     // limite de CPU (NanoCPUs/1e9); 0 = sem limite
 	MemoryMB     int64   `json:"memoryMb"` // limite de memoria em MB; 0 = sem limite
-	UpdatedAt    string  `json:"updatedAt,omitempty"`
+	// uso ao vivo (somado entre as replicas em execucao)
+	CPUPercent float64 `json:"cpuPercent"`
+	MemBytes   int64   `json:"memBytes"`
+	UpdatedAt  string  `json:"updatedAt,omitempty"`
 }
