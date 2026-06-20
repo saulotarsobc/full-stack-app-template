@@ -6,6 +6,21 @@ import { io, type Socket } from "socket.io-client";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
 
+// crypto.randomUUID() só existe em secure context (HTTPS ou localhost). Em HTTP
+// num domínio custom (ex. http://web.sintor-isp.local) ele é undefined; cai no
+// fallback com getRandomValues, que funciona em contexto inseguro.
+function uuid(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  b[6] = (b[6] & 0x0f) | 0x40; // versão 4
+  b[8] = (b[8] & 0x3f) | 0x80; // variante
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0"));
+  return `${h[0]}${h[1]}${h[2]}${h[3]}-${h[4]}${h[5]}-${h[6]}${h[7]}-${h[8]}${h[9]}-${h[10]}${h[11]}${h[12]}${h[13]}${h[14]}${h[15]}`;
+}
+
 type TaskType = "provision" | "deprovision" | "reboot";
 type Status = "queued" | "in_progress" | "success" | "error";
 
@@ -66,7 +81,7 @@ export default function Home() {
         fetch(`${API_URL}/olts/${type}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ olt_id: crypto.randomUUID(), ont_id: crypto.randomUUID() }),
+          body: JSON.stringify({ olt_id: uuid(), ont_id: uuid() }),
         }).then((r) => r.json() as Promise<{ task_id: string }>),
       ),
     );
