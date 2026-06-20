@@ -1,0 +1,231 @@
+# Stack para Docker Swarm (docker stack deploy).
+# Fork do docker-compose.yaml com adaptacoes de Swarm:
+#  - rede overlay attachable (Traefik + apps compartilham)
+#  - image: tags (stack deploy nao builda; compose build usa build:)
+#  - Traefik v3 como reverse proxy roteando os dominios *.sintor-isp.local
+#  - roteamento via deploy.labels (provider Swarm so le deploy.labels)
+#  - sem depends_on (Swarm ignora) -> apps reconectam sozinhas
+#
+# Build + deploy:
+#   docker compose -f stack.yaml build
+#   docker stack deploy -c stack.yaml --resolve-image never syntor
+# (ou: ./deploy.ps1)
+
+services:
+  traefik:
+    # Provider Swarm: descobre os routers pelas deploy.labels de cada service.
+    # Requer Traefik >= v3.7 (client moby novo o bastante para o Docker 29 / API 1.54;
+    # v3.5 e anteriores respondem 400 na API Swarm). exposedByDefault=false: so roteia
+    # services com traefik.enable=true.
+    image: traefik:v3.7
+    command:
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+      - "--providers.swarm=true"
+      - "--providers.swarm.endpoint=unix:///var/run/docker.sock"
+      - "--providers.swarm.exposedByDefault=false"
+      - "--providers.swarm.network=syntor-isp-dev-network"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - target: 80
+        published: 80
+        mode: host
+      - target: 8080
+        published: 8080
+        mode: host
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - syntor-isp-dev-network
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.dashboard.rule=Host(`traefik.sintor-isp.local`)"
+        - "traefik.http.routers.dashboard.entrypoints=web"
+        - "traefik.http.routers.dashboard.service=api@internal"
+
+  database:
+    image: mariadb:11.8.3
+    environment:
+      MARIADB_ROOT_PASSWORD: dev
+      MARIADB_DATABASE: dev
+      MARIADB_USER: dev
+      MARIADB_PASSWORD: dev
+      TZ: America/Sao_Paulo
+    ports:
+      - "3306:3306"
+    volumes:
+      - syntor-isp-dev-database-data:/var/lib/mysql
+    networks:
+      - syntor-isp-dev-network
+    command:
+      [
+        "--default-authentication-plugin=mysql_native_password",
+        "--character-set-server=utf8mb4",
+        "--collation-server=utf8mb4_unicode_ci",
+        "--max_connections=300",
+        "--innodb_buffer_pool_size=512M",
+        "--innodb_log_file_size=256M",
+        "--slow_query_log=1",
+        "--slow_query_log_file=/var/lib/mysql/slow-query.log",
+        "--long_query_time=2",
+      ]
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -udev -pdev --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_NODENAME: rabbit@rabbitmq
+      RABBITMQ_DEFAULT_USER: dev
+      RABBITMQ_DEFAULT_PASS: dev
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    volumes:
+      - syntor-isp-dev-rabbitmq-data:/var/lib/rabbitmq
+      # Habilita shovel + shovel_management (mover mensagens entre filas pela UI)
+      - ./docker/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+    networks:
+      - syntor-isp-dev-network
+    # AMQP publicado (TCP, nao passa pelo Traefik). UI (15672) vai pelo Traefik.
+    ports:
+      - "5672:5672"
+    deploy:
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.rabbitmqui.rule=Host(`rabbitmq-ui.sintor-isp.local`)"
+        - "traefik.http.routers.rabbitmqui.entrypoints=web"
+        - "traefik.http.services.rabbitmqui.loadbalancer.server.port=15672"
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    image: syntor/api:dev
+    environment:
+      PORT: 3000
+      RABBITMQ_URL: amqp://dev:dev@rabbitmq:5672
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_USER: dev
+      DB_PASSWORD: dev
+      DB_DATABASE: dev
+      TZ: America/Sao_Paulo
+    networks:
+      - syntor-isp-dev-network
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.api.rule=Host(`api.sintor-isp.local`)"
+        - "traefik.http.routers.api.entrypoints=web"
+        - "traefik.http.services.api.loadbalancer.server.port=3000"
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  worker-olts:
+    build:
+      context: .
+      dockerfile: apps/worker-olts/Dockerfile
+    image: syntor/worker-olts:dev
+    environment:
+      RABBITMQ_URL: amqp://dev:dev@rabbitmq:5672
+      TZ: America/Sao_Paulo
+    networks:
+      - syntor-isp-dev-network
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://api.sintor-isp.local
+    image: syntor/web:dev
+    networks:
+      - syntor-isp-dev-network
+    deploy:
+      replicas: 1
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.web.rule=Host(`web.sintor-isp.local`)"
+        - "traefik.http.routers.web.entrypoints=web"
+        - "traefik.http.services.web.loadbalancer.server.port=3001"
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
+
+  # Control plane (Go + Gin + Docker SDK + UI React embedada).
+  # Fala com o daemon via docker.sock (RW: ServiceUpdate escreve) para listar,
+  # escalar e ajustar recursos dos services. Constrito ao manager (socket + API swarm).
+  sentinel:
+    build:
+      context: ./sentinel
+    image: syntor/sentinel:dev
+    environment:
+      LISTEN_ADDR: ":8088"
+      # FromEnv honra isso: fixa a API em 1.51 (daemon Docker 29 tem teto 1.54).
+      DOCKER_API_VERSION: "1.51"
+      TZ: America/Sao_Paulo
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - syntor-isp-dev-network
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      labels:
+        - "traefik.enable=true"
+        - "traefik.http.routers.sentinel.rule=Host(`sentinel.sintor-isp.local`)"
+        - "traefik.http.routers.sentinel.entrypoints=web"
+        - "traefik.http.services.sentinel.loadbalancer.server.port=8088"
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 128M
+
+networks:
+  syntor-isp-dev-network:
+    name: syntor-isp-dev-network
+    driver: overlay
+    attachable: true
+
+volumes:
+  syntor-isp-dev-rabbitmq-data:
+    name: syntor-isp-dev-rabbitmq-data
+    driver: local
+  syntor-isp-dev-database-data:
+    name: syntor-isp-dev-database-data
+    driver: local

@@ -91,7 +91,7 @@ services:
     networks:
       - syntor-isp-dev-network
     deploy:
-      replicas: 1
+      # replicas: 1
       resources:
         limits:
           cpus: "0.5"
@@ -111,7 +111,7 @@ services:
     networks:
       - syntor-isp-dev-network
     deploy:
-      replicas: 10
+      # replicas: 1
       resources:
         limits:
           cpus: "0.5"
@@ -131,7 +131,7 @@ services:
     networks:
       - syntor-isp-dev-network
     deploy:
-      replicas: 1
+      # replicas: 1
       resources:
         limits:
           cpus: "2"
