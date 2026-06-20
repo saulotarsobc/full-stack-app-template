@@ -74,17 +74,17 @@ services:
         "--slow_query_log_file=/var/lib/mysql/slow-query.log",
         "--long_query_time=2",
       ]
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: "2"
+    #       memory: 2G
     healthcheck:
       test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -udev -pdev --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 20s
-    deploy:
-      # resources:
-      #   limits:
-      #     cpus: "2"
-      #     memory: 2G
 
   rabbitmq:
     image: rabbitmq:3-management
