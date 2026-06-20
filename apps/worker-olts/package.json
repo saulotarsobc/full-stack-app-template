@@ -16,6 +16,7 @@
     "@syntor-isp/common": "*",
     "@syntor-isp/intelbras-8820i": "*",
     "@syntor-isp/olt-driver-core": "*",
+    "@syntor-isp/vault": "*",
     "amqplib": "^0.10.4",
     "dotenv": "^16.4.5"
   },

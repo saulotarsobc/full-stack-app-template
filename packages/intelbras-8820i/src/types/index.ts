@@ -66,3 +66,10 @@ export type Intelbras8820iOnuInventoryItem = {
   ontVersion: string;
   softwareVersion: string;
 };
+
+export type Intelbras8820iShelfMonitor = {
+  uptime: string;
+  temperatureSensors: { name: string; valueC: number }[];
+  temperatureReading: string;
+  fans: { name: string; status: string }[];
+};

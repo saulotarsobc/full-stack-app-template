@@ -43,8 +43,14 @@ export class CreateOltTable1781966076603 implements MigrationInterface {
             isNullable: false,
           },
           {
-            name: "credential_ref",
+            name: "user",
             type: "varchar",
+            isNullable: false,
+          },
+          {
+            name: "password",
+            type: "varchar",
+            length: "512",
             isNullable: false,
           },
           {

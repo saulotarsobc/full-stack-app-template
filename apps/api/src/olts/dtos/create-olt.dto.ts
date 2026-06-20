@@ -69,13 +69,24 @@ export class CreateOltDto {
   @IsString()
   @IsNotEmpty()
   @ApiProperty({
-    description: "Referência da credencial (NUNCA a senha em si) resolvida no momento da conexão",
-    example: "olt:matriz-01",
+    description: "Usuário de acesso à OLT",
+    example: "admin",
     type: String,
     nullable: false,
     required: true,
   })
-  credential_ref: string;
+  user: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({
+    description: "Senha de acesso à OLT (armazenada criptografada)",
+    example: "minha-senha-secreta",
+    type: String,
+    nullable: false,
+    required: true,
+  })
+  password: string;
 
   @IsOptional()
   @IsInt()

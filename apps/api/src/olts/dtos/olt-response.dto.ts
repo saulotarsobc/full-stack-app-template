@@ -59,12 +59,12 @@ export class OltResponseDto {
   protocol: olts_protocol;
 
   @ApiProperty({
-    description: "Referência da credencial resolvida no momento da conexão",
-    example: "olt:matriz-01",
+    description: "Usuário de acesso à OLT",
+    example: "admin",
     type: String,
     nullable: false,
   })
-  credential_ref: string;
+  user: string;
 
   @ApiProperty({
     description: "Timeout (ms) aplicado aos comandos da OLT",

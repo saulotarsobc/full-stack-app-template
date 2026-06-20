@@ -4,6 +4,7 @@ import type {
   BrasDisconnectResponseDto,
   CreateOltDto,
   OltResponseDto,
+  OltStatusResponseDto,
   OltsDeprovisionDto,
   OltsDeprovisionReponseDto,
   OltsProvisionDto,
@@ -148,6 +149,19 @@ export const oltsControllerReboot = (
     }
 
 /**
+ * Conecta à OLT e retorna uptime, sensores de temperatura e estado dos coolers.
+ * @summary Status da OLT
+ */
+export const oltsControllerStatus = (
+    id: number,
+ options?: SecondParameter<typeof axiosMutator<OltStatusResponseDto>>,) => {
+      return axiosMutator<OltStatusResponseDto>(
+      {url: `/olts/status/${id}`, method: 'GET'
+    },
+      options);
+    }
+
+/**
  * Enfileira uma tarefa de desconexão e retorna o task_id.
  * @summary Desconectar cliente do BRAS
  */
@@ -171,4 +185,5 @@ export type OltsControllerRemoveResult = NonNullable<Awaited<ReturnType<typeof o
 export type OltsControllerProvisionResult = NonNullable<Awaited<ReturnType<typeof oltsControllerProvision>>>
 export type OltsControllerDeprovisionResult = NonNullable<Awaited<ReturnType<typeof oltsControllerDeprovision>>>
 export type OltsControllerRebootResult = NonNullable<Awaited<ReturnType<typeof oltsControllerReboot>>>
+export type OltsControllerStatusResult = NonNullable<Awaited<ReturnType<typeof oltsControllerStatus>>>
 export type BrasControllerDisconnectResult = NonNullable<Awaited<ReturnType<typeof brasControllerDisconnect>>>

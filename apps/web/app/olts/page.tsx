@@ -4,11 +4,14 @@ import {
   configureApiClient,
   oltsControllerFindAll,
   oltsControllerRemove,
+  oltsControllerStatus,
   type OltResponseDto,
+  type OltStatusResponseDto,
 } from "@syntor-isp/api-client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { OltFormModal } from "../components/olts/OltFormModal";
+import { OltStatusModal } from "../components/olts/OltStatusModal";
 import { getApiErrorMessage } from "../lib/getApiErrorMessage";
 import { BRAND_LABELS, MODEL_LABELS } from "../lib/oltOptions";
 
@@ -28,6 +31,8 @@ export default function OltsPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editOlt, setEditOlt] = useState<OltResponseDto | null>(null);
   const [removingId, setRemovingId] = useState<number | null>(null);
+  const [testingId, setTestingId] = useState<number | null>(null);
+  const [statusResult, setStatusResult] = useState<{ olt: OltResponseDto; data: OltStatusResponseDto } | null>(null);
 
   async function load() {
     setLoading(true);
@@ -52,6 +57,19 @@ export default function OltsPage() {
     });
     setShowCreateModal(false);
     setEditOlt(null);
+  }
+
+  async function handleTest(olt: OltResponseDto) {
+    setTestingId(olt.id);
+    setError(null);
+    try {
+      const data = await oltsControllerStatus(olt.id);
+      setStatusResult({ olt, data });
+    } catch (err) {
+      setError(getApiErrorMessage(err));
+    } finally {
+      setTestingId(null);
+    }
   }
 
   async function handleRemove(olt: OltResponseDto) {
@@ -94,7 +112,6 @@ export default function OltsPage() {
               <th>Modelo</th>
               <th>Host</th>
               <th>Protocolo</th>
-              <th>Credencial</th>
               <th>Criada em</th>
               <th aria-label="Ações" />
             </tr>
@@ -103,7 +120,7 @@ export default function OltsPage() {
             {loading &&
               Array.from({ length: 4 }).map((_, i) => (
                 <tr key={`sk-${i}`}>
-                  {Array.from({ length: 8 }).map((__, j) => (
+                  {Array.from({ length: 7 }).map((__, j) => (
                     <td key={j}>
                       <span className="skeleton" />
                     </td>
@@ -113,7 +130,7 @@ export default function OltsPage() {
 
             {!loading && olts.length === 0 && (
               <tr>
-                <td colSpan={8} className="empty">
+                <td colSpan={7} className="empty">
                   Nenhuma OLT cadastrada.
                 </td>
               </tr>
@@ -131,9 +148,16 @@ export default function OltsPage() {
                   <td>
                     <span className="tag">{olt.protocol}</span>
                   </td>
-                  <td className="mono">{olt.credential_ref}</td>
                   <td>{formatDate(olt.created_at)}</td>
                   <td className="row-actions">
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      disabled={testingId === olt.id}
+                      onClick={() => void handleTest(olt)}
+                    >
+                      {testingId === olt.id ? "Testando…" : "Testar"}
+                    </button>
                     <button type="button" className="btn-ghost" onClick={() => setEditOlt(olt)}>
                       Editar
                     </button>
@@ -154,6 +178,9 @@ export default function OltsPage() {
 
       {showCreateModal && <OltFormModal onClose={() => setShowCreateModal(false)} onSaved={handleSaved} />}
       {editOlt && <OltFormModal olt={editOlt} onClose={() => setEditOlt(null)} onSaved={handleSaved} />}
+      {statusResult && (
+        <OltStatusModal olt={statusResult.olt} data={statusResult.data} onClose={() => setStatusResult(null)} />
+      )}
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import { Injectable, Logger, NotFoundException, NotImplementedException } from "@nestjs/common";
 import type { olts as Olt } from "@prisma/client";
 import {
   DeprovisionEnvelope,
@@ -7,6 +7,8 @@ import {
   RebootEnvelope,
   TaskTypes,
 } from "@syntor-isp/common";
+import { Intelbras8820i } from "@syntor-isp/intelbras-8820i";
+import { Vault } from "@syntor-isp/vault";
 import { randomUUID } from "node:crypto";
 import { OltsDeprovisionDto } from "src/olts/dtos/olts-deprovision.dto";
 import { OltsProvisionDto } from "src/olts/dtos/olts-provision.dto";
@@ -15,6 +17,7 @@ import { RabbitmqService } from "../rabbitmq/rabbitmq.service";
 import { DeviceProfileService } from "./device-profile.service";
 import { CreateOltDto } from "./dtos/create-olt.dto";
 import { OltResponseDto } from "./dtos/olt-response.dto";
+import { OltStatusResponseDto } from "./dtos/olt-status-response.dto";
 import { OltsDeprovisionReponseDto } from "./dtos/olts-deprovision-response.dto";
 import { OltsProvisionReponseDto } from "./dtos/olts-provision-response.dto";
 import { OltsRebootResponseDto } from "./dtos/olts-reboot-reponse.dto";
@@ -24,6 +27,7 @@ import { UpdateOltDto } from "./dtos/update-olt.dto";
 @Injectable()
 export class OltsService {
   private readonly logger = new Logger(OltsService.name);
+  private readonly vault = new Vault();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -42,7 +46,8 @@ export class OltsService {
         host: data.host,
         port: data.port,
         protocol: data.protocol,
-        credential_ref: data.credential_ref,
+        user: data.user,
+        password: this.vault.encrypt(data.password),
         timeout: data.timeout ?? null,
       },
     });
@@ -73,7 +78,8 @@ export class OltsService {
         host: data.host,
         port: data.port,
         protocol: data.protocol,
-        credential_ref: data.credential_ref,
+        user: data.user,
+        password: data.password ? this.vault.encrypt(data.password) : undefined,
         timeout: data.timeout,
       },
     });
@@ -104,7 +110,7 @@ export class OltsService {
       host: olt.host,
       port: olt.port,
       protocol: olt.protocol,
-      credential_ref: olt.credential_ref,
+      user: olt.user,
       timeout: olt.timeout,
       created_at: olt.created_at,
       updated_at: olt.updated_at,
@@ -115,7 +121,8 @@ export class OltsService {
     this.logger.log(`Iniciando provisionamento. OLT:${data.id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const device = await this.deviceProfile.resolve(data.id);
+    const olt = await this.getOrThrow(data.id);
+    const device = this.deviceProfile.build(olt);
 
     const envelope: ProvisionEnvelope = {
       v: MESSAGE_SCHEMA_VERSION,
@@ -136,7 +143,8 @@ export class OltsService {
     this.logger.log(`Iniciando desprovisionamento. OLT:${data.id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const device = await this.deviceProfile.resolve(data.id);
+    const olt = await this.getOrThrow(data.id);
+    const device = this.deviceProfile.build(olt);
 
     const envelope: DeprovisionEnvelope = {
       v: MESSAGE_SCHEMA_VERSION,
@@ -157,7 +165,8 @@ export class OltsService {
     this.logger.log(`Iniciando reboot. OLT:${data.id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const device = await this.deviceProfile.resolve(data.id);
+    const olt = await this.getOrThrow(data.id);
+    const device = this.deviceProfile.build(olt);
 
     const envelope: RebootEnvelope = {
       v: MESSAGE_SCHEMA_VERSION,
@@ -172,5 +181,33 @@ export class OltsService {
 
     const published = await this.rabbitmqService.publishOltTask(envelope);
     return { task_id: published.task_id };
+  }
+
+  async status(id: number): Promise<OltStatusResponseDto> {
+    const olt = await this.getOrThrow(id);
+
+    if (olt.brand === "intelbras" && olt.model === "intelbras_8820i") {
+      return this.intelbras8820iStatus(olt);
+    }
+
+    throw new NotImplementedException(`Status não implementado para ${olt.brand}/${olt.model}`);
+  }
+
+  private async intelbras8820iStatus(olt: Olt): Promise<OltStatusResponseDto> {
+    const driver = new Intelbras8820i({
+      ip: olt.host,
+      port: olt.port,
+      user: olt.user,
+      password: this.vault.decrypt(olt.password),
+      protocol: olt.protocol as "ssh" | "telnet",
+      timeout: olt.timeout ?? undefined,
+    });
+
+    await driver.connect();
+    try {
+      return await driver.getShelfMonitor();
+    } finally {
+      await driver.disconnect();
+    }
   }
 }

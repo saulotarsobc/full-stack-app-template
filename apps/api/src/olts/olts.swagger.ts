@@ -1,6 +1,7 @@
 import { applyDecorators } from "@nestjs/common";
 import { ApiNoContentResponse, ApiNotFoundResponse, ApiOperation, ApiParam, ApiResponse } from "@nestjs/swagger";
 import { OltResponseDto } from "./dtos/olt-response.dto";
+import { OltStatusResponseDto } from "./dtos/olt-status-response.dto";
 import { OltsDeprovisionReponseDto } from "./dtos/olts-deprovision-response.dto";
 import { OltsProvisionReponseDto } from "./dtos/olts-provision-response.dto";
 import { OltsRebootResponseDto } from "./dtos/olts-reboot-reponse.dto";
@@ -112,6 +113,18 @@ export class OltsSwagger {
         description: "Tarefa de reboot enfileirada",
         type: OltsRebootResponseDto,
       }),
+    );
+  }
+
+  static status() {
+    return applyDecorators(
+      ApiOperation({
+        summary: "Status da OLT",
+        description: "Conecta à OLT e retorna uptime, sensores de temperatura e estado dos coolers.",
+      }),
+      OltsSwagger.idParam(),
+      ApiResponse({ status: 200, description: "Status coletado com sucesso", type: OltStatusResponseDto }),
+      ApiNotFoundResponse({ description: "OLT não encontrada" }),
     );
   }
 }

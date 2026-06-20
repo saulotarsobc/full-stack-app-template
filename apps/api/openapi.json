@@ -290,6 +290,43 @@
         ]
       }
     },
+    "/olts/status/{id}": {
+      "get": {
+        "description": "Conecta à OLT e retorna uptime, sensores de temperatura e estado dos coolers.",
+        "operationId": "OltsController_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Identificador único da OLT",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status coletado com sucesso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OltStatusResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OLT não encontrada"
+          }
+        },
+        "summary": "Status da OLT",
+        "tags": [
+          "Olts"
+        ]
+      }
+    },
     "/bras/disconnect": {
       "post": {
         "description": "Enfileira uma tarefa de desconexão e retorna o task_id.",
@@ -412,10 +449,16 @@
             "example": "ssh",
             "nullable": false
           },
-          "credential_ref": {
+          "user": {
             "type": "string",
-            "description": "Referência da credencial (NUNCA a senha em si) resolvida no momento da conexão",
-            "example": "olt:matriz-01",
+            "description": "Usuário de acesso à OLT",
+            "example": "admin",
+            "nullable": false
+          },
+          "password": {
+            "type": "string",
+            "description": "Senha de acesso à OLT (armazenada criptografada)",
+            "example": "minha-senha-secreta",
             "nullable": false
           },
           "timeout": {
@@ -432,7 +475,8 @@
           "host",
           "port",
           "protocol",
-          "credential_ref"
+          "user",
+          "password"
         ]
       },
       "OltResponseDto": {
@@ -493,10 +537,10 @@
             "example": "ssh",
             "nullable": false
           },
-          "credential_ref": {
+          "user": {
             "type": "string",
-            "description": "Referência da credencial resolvida no momento da conexão",
-            "example": "olt:matriz-01",
+            "description": "Usuário de acesso à OLT",
+            "example": "admin",
             "nullable": false
           },
           "timeout": {
@@ -526,7 +570,7 @@
           "host",
           "port",
           "protocol",
-          "credential_ref",
+          "user",
           "timeout",
           "created_at",
           "updated_at"
@@ -584,10 +628,16 @@
             "example": "ssh",
             "nullable": false
           },
-          "credential_ref": {
+          "user": {
             "type": "string",
-            "description": "Referência da credencial (NUNCA a senha em si) resolvida no momento da conexão",
-            "example": "olt:matriz-01",
+            "description": "Usuário de acesso à OLT",
+            "example": "admin",
+            "nullable": false
+          },
+          "password": {
+            "type": "string",
+            "description": "Senha de acesso à OLT (armazenada criptografada)",
+            "example": "minha-senha-secreta",
             "nullable": false
           },
           "timeout": {
@@ -701,6 +751,79 @@
         },
         "required": [
           "task_id"
+        ]
+      },
+      "OltTemperatureSensorDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nome do sensor",
+            "example": "Sensor 1"
+          },
+          "valueC": {
+            "type": "number",
+            "description": "Temperatura em graus Celsius",
+            "example": 42.5
+          }
+        },
+        "required": [
+          "name",
+          "valueC"
+        ]
+      },
+      "OltFanDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nome do cooler",
+            "example": "Fan 1"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status do cooler",
+            "example": "Running"
+          }
+        },
+        "required": [
+          "name",
+          "status"
+        ]
+      },
+      "OltStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "uptime": {
+            "type": "string",
+            "description": "Uptime do equipamento",
+            "example": "5d 3h 12m"
+          },
+          "temperatureSensors": {
+            "description": "Sensores de temperatura",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OltTemperatureSensorDto"
+            }
+          },
+          "temperatureReading": {
+            "type": "string",
+            "description": "Leitura consolidada de temperatura",
+            "example": "Normal"
+          },
+          "fans": {
+            "description": "Status dos coolers",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OltFanDto"
+            }
+          }
+        },
+        "required": [
+          "uptime",
+          "temperatureSensors",
+          "temperatureReading",
+          "fans"
         ]
       },
       "BrasDisconnectDto": {

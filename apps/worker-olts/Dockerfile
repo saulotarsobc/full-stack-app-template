@@ -7,6 +7,7 @@ COPY apps/worker-olts/package.json ./apps/worker-olts/
 COPY packages/common/package.json ./packages/common/
 COPY packages/intelbras-8820i/package.json ./packages/intelbras-8820i/
 COPY packages/olt-driver-core/package.json ./packages/olt-driver-core/
+COPY packages/vault/package.json ./packages/vault/
 
 RUN npm ci
 
@@ -28,6 +29,8 @@ COPY --from=builder /app/packages/intelbras-8820i/package.json ./packages/intelb
 COPY --from=builder /app/packages/intelbras-8820i/dist ./packages/intelbras-8820i/dist
 COPY --from=builder /app/packages/olt-driver-core/package.json ./packages/olt-driver-core/package.json
 COPY --from=builder /app/packages/olt-driver-core/dist ./packages/olt-driver-core/dist
+COPY --from=builder /app/packages/vault/package.json ./packages/vault/package.json
+COPY --from=builder /app/packages/vault/dist ./packages/vault/dist
 
 COPY --from=builder /app/apps/worker-olts/package.json ./apps/worker-olts/package.json
 COPY --from=builder /app/apps/worker-olts/dist ./apps/worker-olts/dist

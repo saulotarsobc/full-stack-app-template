@@ -24,6 +24,8 @@
   },
   "dependencies": {
     "@syntor-isp/common": "*",
+    "@syntor-isp/intelbras-8820i": "*",
+    "@syntor-isp/vault": "*",
     "@nestjs/common": "^11.1.26",
     "@nestjs/config": "^4.0.4",
     "@nestjs/core": "^11.1.26",

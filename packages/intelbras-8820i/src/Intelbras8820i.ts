@@ -10,6 +10,7 @@ import {
   Intelbras8820iOnuInventory,
   Intelbras8820iOnuInventoryItem,
   Intelbras8820iProtocol,
+  Intelbras8820iShelfMonitor,
 } from "./types";
 
 export class Intelbras8820i {
@@ -295,5 +296,50 @@ export class Intelbras8820i {
     const freeSpaceKb = freeSpaceMatch ? parseInt(freeSpaceMatch[1]) : 0;
 
     return { files, freeSpaceKb };
+  }
+
+  public async getShelfMonitor(): Promise<Intelbras8820iShelfMonitor> {
+    const raw = await this.exec("shelfctrl monitor");
+    return this.parseShelfMonitor(raw);
+  }
+
+  private parseShelfMonitor(raw: string): Intelbras8820iShelfMonitor {
+    const lines = raw.split("\n").map((l) => l.trimEnd());
+
+    const parseKeyValue = (line: string): [string, string] => {
+      const match = line.match(/^(.+?)\s{2,}(.+)$/);
+      return match ? [match[1].trim(), match[2].trim()] : [line.trim(), ""];
+    };
+
+    const sectionLines = (header: RegExp): string[] => {
+      const idx = lines.findIndex((l) => header.test(l));
+      if (idx < 0) return [];
+      const sepIdx = lines.findIndex((l, i) => i > idx && /^-{3,}/.test(l));
+      if (sepIdx < 0) return [];
+      const end = lines.findIndex((l, i) => i > sepIdx && l.trim() === "");
+      return lines.slice(sepIdx + 1, end < 0 ? undefined : end).filter((l) => l.trim() !== "");
+    };
+
+    const shelfLines = sectionLines(/Shelf/);
+    const uptimeLine = shelfLines.find((l) => /Uptime/i.test(l)) ?? "";
+    const uptime = parseKeyValue(uptimeLine)[1];
+
+    const tempLines = sectionLines(/Temperature Sensor/);
+    const temperatureSensors = tempLines
+      .filter((l) => /^Sensor\s+\d+/i.test(l.trim()))
+      .map((l) => {
+        const [name, raw] = parseKeyValue(l);
+        return { name, valueC: parseFloat(raw) || 0 };
+      });
+    const tempReadingLine = tempLines.find((l) => /Temperature reading/i.test(l)) ?? "";
+    const temperatureReading = parseKeyValue(tempReadingLine)[1];
+
+    const fanLines = sectionLines(/Fans/);
+    const fans = fanLines.map((l) => {
+      const [name, status] = parseKeyValue(l);
+      return { name, status };
+    });
+
+    return { uptime, temperatureSensors, temperatureReading, fans };
   }
 }

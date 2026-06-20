@@ -14,7 +14,6 @@ import { getApiErrorMessage } from "../../lib/getApiErrorMessage";
 import { BRAND_OPTIONS, MODEL_OPTIONS } from "../../lib/oltOptions";
 
 type OltFormModalProps = {
-  /** OLT em edição; quando ausente, o modal opera em modo de criação. */
   olt?: OltResponseDto | null;
   onClose: () => void;
   onSaved: (olt: OltResponseDto) => void;
@@ -27,7 +26,8 @@ type FormState = {
   host: string;
   port: string;
   protocol: CreateOltDtoProtocol;
-  credential_ref: string;
+  user: string;
+  password: string;
   timeout: string;
 };
 
@@ -41,7 +41,8 @@ function initialState(olt?: OltResponseDto | null): FormState {
     host: olt?.host ?? "",
     port: olt ? String(olt.port) : "22",
     protocol: olt?.protocol ?? "ssh",
-    credential_ref: olt?.credential_ref ?? "",
+    user: olt?.user ?? "",
+    password: "",
     timeout: olt?.timeout != null ? String(olt.timeout) : "",
   };
 }
@@ -68,7 +69,8 @@ export function OltFormModal({ olt, onClose, onSaved }: OltFormModalProps) {
       host: form.host.trim(),
       port: Number(form.port),
       protocol: form.protocol,
-      credential_ref: form.credential_ref.trim(),
+      user: form.user.trim(),
+      password: form.password,
       timeout: form.timeout.trim() === "" ? null : Number(form.timeout),
     };
 
@@ -163,15 +165,23 @@ export function OltFormModal({ olt, onClose, onSaved }: OltFormModalProps) {
             </label>
           </div>
 
-          <label className="field">
-            Referência da credencial
-            <input
-              value={form.credential_ref}
-              onChange={(e) => set("credential_ref", e.target.value)}
-              placeholder="olt:matriz-01"
-              required
-            />
-          </label>
+          <div className="field-row">
+            <label className="field">
+              Usuário
+              <input value={form.user} onChange={(e) => set("user", e.target.value)} required />
+            </label>
+            <label className="field">
+              Senha
+              <input
+                type="password"
+                value={form.password}
+                onChange={(e) => set("password", e.target.value)}
+                placeholder={isEdit ? "deixe em branco para não alterar" : undefined}
+                required={!isEdit}
+                autoComplete="new-password"
+              />
+            </label>
+          </div>
 
           {error && <p className="form-error">{error}</p>}
 

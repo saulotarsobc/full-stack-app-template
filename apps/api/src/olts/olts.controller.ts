@@ -2,6 +2,7 @@ import { Body, Controller, Delete, Get, HttpCode, Param, ParseIntPipe, Patch, Po
 import { ApiTags } from "@nestjs/swagger";
 import { CreateOltDto } from "./dtos/create-olt.dto";
 import { OltResponseDto } from "./dtos/olt-response.dto";
+import { OltStatusResponseDto } from "./dtos/olt-status-response.dto";
 import { OltsDeprovisionReponseDto } from "./dtos/olts-deprovision-response.dto";
 import { OltsDeprovisionDto } from "./dtos/olts-deprovision.dto";
 import { OltsProvisionReponseDto } from "./dtos/olts-provision-response.dto";
@@ -19,50 +20,56 @@ export class OltsController {
 
   @OltsSwagger.create()
   @Post()
-  async create(@Body() data: CreateOltDto): Promise<OltResponseDto> {
+  create(@Body() data: CreateOltDto): Promise<OltResponseDto> {
     return this.oltsService.create(data);
   }
 
   @OltsSwagger.findAll()
   @Get()
-  async findAll(): Promise<OltResponseDto[]> {
+  findAll(): Promise<OltResponseDto[]> {
     return this.oltsService.findAll();
   }
 
   @OltsSwagger.findOne()
   @Get(":id")
-  async findOne(@Param("id", ParseIntPipe) id: number): Promise<OltResponseDto> {
+  findOne(@Param("id", ParseIntPipe) id: number): Promise<OltResponseDto> {
     return this.oltsService.findOne(id);
   }
 
   @OltsSwagger.update()
   @Patch(":id")
-  async update(@Param("id", ParseIntPipe) id: number, @Body() data: UpdateOltDto): Promise<OltResponseDto> {
+  update(@Param("id", ParseIntPipe) id: number, @Body() data: UpdateOltDto): Promise<OltResponseDto> {
     return this.oltsService.update(id, data);
   }
 
   @OltsSwagger.remove()
   @Delete(":id")
   @HttpCode(204)
-  async remove(@Param("id", ParseIntPipe) id: number): Promise<void> {
+  remove(@Param("id", ParseIntPipe) id: number): Promise<void> {
     return this.oltsService.remove(id);
   }
 
   @OltsSwagger.provision()
   @Post("provision")
-  async provision(@Body() data: OltsProvisionDto): Promise<OltsProvisionReponseDto> {
+  provision(@Body() data: OltsProvisionDto): Promise<OltsProvisionReponseDto> {
     return this.oltsService.provision(data);
   }
 
   @OltsSwagger.deprovision()
   @Post("deprovision")
-  async deprovision(@Body() data: OltsDeprovisionDto): Promise<OltsDeprovisionReponseDto> {
+  deprovision(@Body() data: OltsDeprovisionDto): Promise<OltsDeprovisionReponseDto> {
     return this.oltsService.deprovision(data);
   }
 
   @OltsSwagger.reboot()
   @Post("reboot")
-  async reboot(@Body() data: OltsRebootDto): Promise<OltsRebootResponseDto> {
+  reboot(@Body() data: OltsRebootDto): Promise<OltsRebootResponseDto> {
     return this.oltsService.reboot(data);
+  }
+
+  @OltsSwagger.status()
+  @Get("status/:id")
+  status(@Param("id", ParseIntPipe) id: number): Promise<OltStatusResponseDto> {
+    return this.oltsService.status(id);
   }
 }

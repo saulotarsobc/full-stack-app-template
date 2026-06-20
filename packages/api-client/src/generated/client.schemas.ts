@@ -28,8 +28,10 @@ export interface CreateOltDto {
   port: number;
   /** Protocolo de conexão com a OLT */
   protocol: CreateOltDtoProtocol;
-  /** Referência da credencial (NUNCA a senha em si) resolvida no momento da conexão */
-  credential_ref: string;
+  /** Usuário de acesso à OLT */
+  user: string;
+  /** Senha de acesso à OLT (armazenada criptografada) */
+  password: string;
   /**
      * Timeout (ms) aplicado aos comandos da OLT
      * @nullable
@@ -64,8 +66,8 @@ export interface OltResponseDto {
   port: number;
   /** Protocolo de conexão com a OLT */
   protocol: OltResponseDtoProtocol;
-  /** Referência da credencial resolvida no momento da conexão */
-  credential_ref: string;
+  /** Usuário de acesso à OLT */
+  user: string;
   /**
      * Timeout (ms) aplicado aos comandos da OLT
      * @nullable
@@ -102,8 +104,10 @@ export interface UpdateOltDto {
   port?: number;
   /** Protocolo de conexão com a OLT */
   protocol?: UpdateOltDtoProtocol;
-  /** Referência da credencial (NUNCA a senha em si) resolvida no momento da conexão */
-  credential_ref?: string;
+  /** Usuário de acesso à OLT */
+  user?: string;
+  /** Senha de acesso à OLT (armazenada criptografada) */
+  password?: string;
   /**
      * Timeout (ms) aplicado aos comandos da OLT
      * @nullable
@@ -145,6 +149,31 @@ export interface OltsRebootDto {
 export interface OltsRebootResponseDto {
   /** ID da tarefa de reboot, para consulta posterior */
   task_id: string;
+}
+
+export interface OltTemperatureSensorDto {
+  /** Nome do sensor */
+  name: string;
+  /** Temperatura em graus Celsius */
+  valueC: number;
+}
+
+export interface OltFanDto {
+  /** Nome do cooler */
+  name: string;
+  /** Status do cooler */
+  status: string;
+}
+
+export interface OltStatusResponseDto {
+  /** Uptime do equipamento */
+  uptime: string;
+  /** Sensores de temperatura */
+  temperatureSensors: OltTemperatureSensorDto[];
+  /** Leitura consolidada de temperatura */
+  temperatureReading: string;
+  /** Status dos coolers */
+  fans: OltFanDto[];
 }
 
 export interface BrasDisconnectDto {
