@@ -1,17 +1,16 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty, IsUUID } from "class-validator";
+import { IsNotEmpty, IsNumber, IsUUID } from "class-validator";
 
 export class OltsRebootDto {
-  @IsUUID()
+  @IsNumber()
   @IsNotEmpty()
   @ApiProperty({
-    description: "ID da OLT",
-    example: "aaaa1111-2222-3333-4444-555555555555",
-    type: String,
+    description: "Identificador único da OLT",
+    example: 1,
+    type: Number,
     nullable: false,
-    required: true,
   })
-  olt_id: string;
+  id: number;
 
   @IsUUID()
   @IsNotEmpty()

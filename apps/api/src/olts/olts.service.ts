@@ -1,3 +1,5 @@
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
+import type { olts as Olt } from "@prisma/client";
 import {
   DeprovisionEnvelope,
   MESSAGE_SCHEMA_VERSION,
@@ -5,31 +7,115 @@ import {
   RebootEnvelope,
   TaskTypes,
 } from "@syntor-isp/common";
-import { Injectable, Logger } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { OltsDeprovisionDto } from "src/olts/dtos/olts-deprovision.dto";
 import { OltsProvisionDto } from "src/olts/dtos/olts-provision.dto";
+import { PrismaService } from "../prisma/prisma.service";
 import { RabbitmqService } from "../rabbitmq/rabbitmq.service";
+import { DeviceProfileService } from "./device-profile.service";
+import { CreateOltDto } from "./dtos/create-olt.dto";
+import { OltResponseDto } from "./dtos/olt-response.dto";
 import { OltsDeprovisionReponseDto } from "./dtos/olts-deprovision-response.dto";
 import { OltsProvisionReponseDto } from "./dtos/olts-provision-response.dto";
 import { OltsRebootResponseDto } from "./dtos/olts-reboot-reponse.dto";
 import { OltsRebootDto } from "./dtos/olts-reboot.dto";
-import { DeviceProfileService } from "./device-profile.service";
+import { UpdateOltDto } from "./dtos/update-olt.dto";
 
 @Injectable()
 export class OltsService {
   private readonly logger = new Logger(OltsService.name);
 
   constructor(
+    private readonly prisma: PrismaService,
     private readonly rabbitmqService: RabbitmqService,
     private readonly deviceProfile: DeviceProfileService,
   ) {}
 
+  async create(data: CreateOltDto): Promise<OltResponseDto> {
+    this.logger.log(`Criando OLT ${data.name}`);
+
+    const created = await this.prisma.olts.create({
+      data: {
+        name: data.name,
+        brand: data.brand,
+        model: data.model,
+        host: data.host,
+        port: data.port,
+        protocol: data.protocol,
+        credential_ref: data.credential_ref,
+        timeout: data.timeout ?? null,
+      },
+    });
+
+    return this.toResponse(created);
+  }
+
+  async findAll(): Promise<OltResponseDto[]> {
+    const olts = await this.prisma.olts.findMany({ orderBy: { id: "asc" } });
+    return olts.map((olt) => this.toResponse(olt));
+  }
+
+  async findOne(id: number): Promise<OltResponseDto> {
+    const olt = await this.getOrThrow(id);
+    return this.toResponse(olt);
+  }
+
+  async update(id: number, data: UpdateOltDto): Promise<OltResponseDto> {
+    await this.getOrThrow(id);
+    this.logger.log(`Atualizando OLT ${id}`);
+
+    const updated = await this.prisma.olts.update({
+      where: { id },
+      data: {
+        name: data.name,
+        brand: data.brand,
+        model: data.model,
+        host: data.host,
+        port: data.port,
+        protocol: data.protocol,
+        credential_ref: data.credential_ref,
+        timeout: data.timeout,
+      },
+    });
+
+    return this.toResponse(updated);
+  }
+
+  async remove(id: number): Promise<void> {
+    await this.getOrThrow(id);
+    this.logger.log(`Removendo OLT ${id}`);
+    await this.prisma.olts.delete({ where: { id } });
+  }
+
+  private async getOrThrow(id: number): Promise<Olt> {
+    const olt = await this.prisma.olts.findUnique({ where: { id } });
+    if (!olt) {
+      throw new NotFoundException(`OLT ${id} não encontrada`);
+    }
+    return olt;
+  }
+
+  private toResponse(olt: Olt): OltResponseDto {
+    return {
+      id: olt.id,
+      name: olt.name,
+      brand: olt.brand,
+      model: olt.model,
+      host: olt.host,
+      port: olt.port,
+      protocol: olt.protocol,
+      credential_ref: olt.credential_ref,
+      timeout: olt.timeout,
+      created_at: olt.created_at,
+      updated_at: olt.updated_at,
+    };
+  }
+
   async provision(data: OltsProvisionDto): Promise<OltsProvisionReponseDto> {
-    this.logger.log(`Iniciando provisionamento. OLT:${data.olt_id}. ONT:${data.ont_id}`);
+    this.logger.log(`Iniciando provisionamento. OLT:${data.id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const device = await this.deviceProfile.resolve(data.olt_id);
+    const device = await this.deviceProfile.resolve(data.id);
 
     const envelope: ProvisionEnvelope = {
       v: MESSAGE_SCHEMA_VERSION,
@@ -47,10 +133,10 @@ export class OltsService {
   }
 
   async deprovision(data: OltsDeprovisionDto): Promise<OltsDeprovisionReponseDto> {
-    this.logger.log(`Iniciando desprovisionamento. OLT:${data.olt_id}. ONT:${data.ont_id}`);
+    this.logger.log(`Iniciando desprovisionamento. OLT:${data.id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const device = await this.deviceProfile.resolve(data.olt_id);
+    const device = await this.deviceProfile.resolve(data.id);
 
     const envelope: DeprovisionEnvelope = {
       v: MESSAGE_SCHEMA_VERSION,
@@ -68,10 +154,10 @@ export class OltsService {
   }
 
   async reboot(data: OltsRebootDto): Promise<OltsRebootResponseDto> {
-    this.logger.log(`Iniciando reboot. OLT:${data.olt_id}. ONT:${data.ont_id}`);
+    this.logger.log(`Iniciando reboot. OLT:${data.id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const device = await this.deviceProfile.resolve(data.olt_id);
+    const device = await this.deviceProfile.resolve(data.id);
 
     const envelope: RebootEnvelope = {
       v: MESSAGE_SCHEMA_VERSION,

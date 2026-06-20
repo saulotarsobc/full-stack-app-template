@@ -2,12 +2,15 @@ import type {
   AppStatusResponseDto,
   BrasDisconnectDto,
   BrasDisconnectResponseDto,
+  CreateOltDto,
+  OltResponseDto,
   OltsDeprovisionDto,
   OltsDeprovisionReponseDto,
   OltsProvisionDto,
   OltsProvisionReponseDto,
   OltsRebootDto,
-  OltsRebootResponseDto
+  OltsRebootResponseDto,
+  UpdateOltDto
 } from './client.schemas.js';
 
 import { axiosMutator } from '../axios.mutator.js';
@@ -25,6 +28,76 @@ export const appControllerStatus = (
  options?: SecondParameter<typeof axiosMutator<AppStatusResponseDto>>,) => {
       return axiosMutator<AppStatusResponseDto>(
       {url: `/status`, method: 'GET'
+    },
+      options);
+    }
+
+/**
+ * Cria uma OLT no inventário e retorna o registro com seu id gerado.
+ * @summary Cadastrar OLT
+ */
+export const oltsControllerCreate = (
+    createOltDto: CreateOltDto,
+ options?: SecondParameter<typeof axiosMutator<OltResponseDto>>,) => {
+      return axiosMutator<OltResponseDto>(
+      {url: `/olts`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createOltDto
+    },
+      options);
+    }
+
+/**
+ * Retorna todas as OLTs cadastradas no inventário.
+ * @summary Listar OLTs
+ */
+export const oltsControllerFindAll = (
+
+ options?: SecondParameter<typeof axiosMutator<OltResponseDto[]>>,) => {
+      return axiosMutator<OltResponseDto[]>(
+      {url: `/olts`, method: 'GET'
+    },
+      options);
+    }
+
+/**
+ * Retorna uma OLT pelo seu id.
+ * @summary Detalhar OLT
+ */
+export const oltsControllerFindOne = (
+    id: number,
+ options?: SecondParameter<typeof axiosMutator<OltResponseDto>>,) => {
+      return axiosMutator<OltResponseDto>(
+      {url: `/olts/${id}`, method: 'GET'
+    },
+      options);
+    }
+
+/**
+ * Atualiza parcialmente os dados de uma OLT pelo seu id.
+ * @summary Atualizar OLT
+ */
+export const oltsControllerUpdate = (
+    id: number,
+    updateOltDto: UpdateOltDto,
+ options?: SecondParameter<typeof axiosMutator<OltResponseDto>>,) => {
+      return axiosMutator<OltResponseDto>(
+      {url: `/olts/${id}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateOltDto
+    },
+      options);
+    }
+
+/**
+ * Remove uma OLT do inventário pelo seu id.
+ * @summary Remover OLT
+ */
+export const oltsControllerRemove = (
+    id: number,
+ options?: SecondParameter<typeof axiosMutator<void>>,) => {
+      return axiosMutator<void>(
+      {url: `/olts/${id}`, method: 'DELETE'
     },
       options);
     }
@@ -90,6 +163,11 @@ export const brasControllerDisconnect = (
     }
 
 export type AppControllerStatusResult = NonNullable<Awaited<ReturnType<typeof appControllerStatus>>>
+export type OltsControllerCreateResult = NonNullable<Awaited<ReturnType<typeof oltsControllerCreate>>>
+export type OltsControllerFindAllResult = NonNullable<Awaited<ReturnType<typeof oltsControllerFindAll>>>
+export type OltsControllerFindOneResult = NonNullable<Awaited<ReturnType<typeof oltsControllerFindOne>>>
+export type OltsControllerUpdateResult = NonNullable<Awaited<ReturnType<typeof oltsControllerUpdate>>>
+export type OltsControllerRemoveResult = NonNullable<Awaited<ReturnType<typeof oltsControllerRemove>>>
 export type OltsControllerProvisionResult = NonNullable<Awaited<ReturnType<typeof oltsControllerProvision>>>
 export type OltsControllerDeprovisionResult = NonNullable<Awaited<ReturnType<typeof oltsControllerDeprovision>>>
 export type OltsControllerRebootResult = NonNullable<Awaited<ReturnType<typeof oltsControllerReboot>>>

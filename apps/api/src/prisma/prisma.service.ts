@@ -14,7 +14,8 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
         password: configService.getOrThrow<string>("DB_PASSWORD"),
         database: configService.getOrThrow<string>("DB_DATABASE"),
       }),
-      log: ["query", "error", "warn", "info"],
+      // log: ["query", "error", "warn", "info"],
+      log: ["error", "warn", "info"],
     });
   }
 

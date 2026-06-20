@@ -16,17 +16,17 @@ import { DeviceProfile } from "@syntor-isp/common";
 export class DeviceProfileService {
   private readonly logger = new Logger(DeviceProfileService.name);
 
-  async resolve(oltId: string): Promise<DeviceProfile> {
-    this.logger.warn(`Perfil estático (placeholder) para OLT ${oltId} — substituir por inventário real`);
+  resolve(id: number): DeviceProfile {
+    this.logger.warn(`Perfil estático (placeholder) para OLT ${id} — substituir por inventário real`);
 
     return {
-      olt_id: oltId,
+      olt_id: String(id),
       brand: "intelbras",
       model: "8820i",
       host: "127.0.0.1",
       port: 22,
       protocol: "ssh",
-      credentialRef: `olt:${oltId}`,
+      credentialRef: `olt:${id}`,
     };
   }
 }

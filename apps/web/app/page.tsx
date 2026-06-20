@@ -7,6 +7,7 @@ import {
   oltsControllerReboot,
 } from "@syntor-isp/api-client";
 import type { NotificationMessage } from "@syntor-isp/common";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
 
@@ -17,8 +18,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
 configureApiClient({ baseURL: API_URL });
 
 // Mapeia o tipo de tarefa para a função tipada gerada pelo Orval. As três
-// aceitam o mesmo payload ({ olt_id, ont_id }) e devolvem { task_id }.
-const TASK_FN: Record<TaskType, (dto: { olt_id: string; ont_id: string }) => Promise<{ task_id: string }>> = {
+// aceitam o mesmo payload ({ id, ont_id }) e devolvem { task_id }.
+const TASK_FN: Record<TaskType, (dto: { id: number; ont_id: string }) => Promise<{ task_id: string }>> = {
   provision: oltsControllerProvision,
   deprovision: oltsControllerDeprovision,
   reboot: oltsControllerReboot,
@@ -37,6 +38,12 @@ function uuid(): string {
   b[8] = (b[8] & 0x3f) | 0x80; // variante
   const h = Array.from(b, (x) => x.toString(16).padStart(2, "0"));
   return `${h[0]}${h[1]}${h[2]}${h[3]}-${h[4]}${h[5]}-${h[6]}${h[7]}-${h[8]}${h[9]}-${h[10]}${h[11]}${h[12]}${h[13]}${h[14]}${h[15]}`;
+}
+
+// id numérico aleatório de OLT para o disparo de demonstração (a OLT é
+// identificada por um int no inventário).
+function randomId(): number {
+  return Math.floor(Math.random() * 1000) + 1;
 }
 
 type TaskType = "provision" | "deprovision" | "reboot";
@@ -96,7 +103,7 @@ export default function Home() {
     // dispara `quantity` tarefas do tipo em paralelo via client tipado da lib;
     // cada chamada devolve { task_id }.
     const responses = await Promise.all(
-      Array.from({ length: quantity }, () => TASK_FN[type]({ olt_id: uuid(), ont_id: uuid() })),
+      Array.from({ length: quantity }, () => TASK_FN[type]({ id: randomId(), ont_id: uuid() })),
     );
 
     const ids = responses.map((r) => r.task_id);
@@ -136,8 +143,17 @@ export default function Home() {
 
   return (
     <main className="container">
-      <h1>Tarefas de OLT</h1>
-      <p className="muted">Dispara N tarefas de cada tipo e acompanha o progresso em tempo real (WebSocket).</p>
+      <div className="page-head">
+        <div>
+          <h1>Tarefas de OLT</h1>
+          <p className="muted">Dispara N tarefas de cada tipo e acompanha o progresso em tempo real (WebSocket).</p>
+        </div>
+        <div className="page-actions">
+          <Link className="btn-ghost" href="/olts">
+            Gerenciar OLTs
+          </Link>
+        </div>
+      </div>
 
       <div className="toolbar">
         <div className="status">

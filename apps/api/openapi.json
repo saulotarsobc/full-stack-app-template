@@ -24,6 +24,173 @@
         ]
       }
     },
+    "/olts": {
+      "post": {
+        "description": "Cria uma OLT no inventário e retorna o registro com seu id gerado.",
+        "operationId": "OltsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOltDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OLT criada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OltResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Cadastrar OLT",
+        "tags": [
+          "Olts"
+        ]
+      },
+      "get": {
+        "description": "Retorna todas as OLTs cadastradas no inventário.",
+        "operationId": "OltsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Lista de OLTs",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OltResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Listar OLTs",
+        "tags": [
+          "Olts"
+        ]
+      }
+    },
+    "/olts/{id}": {
+      "get": {
+        "description": "Retorna uma OLT pelo seu id.",
+        "operationId": "OltsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Identificador único da OLT",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OLT encontrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OltResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OLT não encontrada"
+          }
+        },
+        "summary": "Detalhar OLT",
+        "tags": [
+          "Olts"
+        ]
+      },
+      "patch": {
+        "description": "Atualiza parcialmente os dados de uma OLT pelo seu id.",
+        "operationId": "OltsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Identificador único da OLT",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOltDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OLT atualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OltResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "OLT não encontrada"
+          }
+        },
+        "summary": "Atualizar OLT",
+        "tags": [
+          "Olts"
+        ]
+      },
+      "delete": {
+        "description": "Remove uma OLT do inventário pelo seu id.",
+        "operationId": "OltsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Identificador único da OLT",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "OLT removida"
+          },
+          "404": {
+            "description": "OLT não encontrada"
+          }
+        },
+        "summary": "Remover OLT",
+        "tags": [
+          "Olts"
+        ]
+      }
+    },
     "/olts/provision": {
       "post": {
         "description": "Enfileira uma tarefa de provisionamento e retorna o task_id.",
@@ -193,13 +360,251 @@
           "status"
         ]
       },
+      "CreateOltDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nome amigável da OLT",
+            "example": "OLT-Matriz-01",
+            "nullable": false
+          },
+          "brand": {
+            "type": "string",
+            "description": "Fabricante da OLT",
+            "enum": [
+              "intelbras",
+              "fiberhome"
+            ],
+            "example": "intelbras",
+            "nullable": false
+          },
+          "model": {
+            "type": "string",
+            "description": "Modelo da OLT",
+            "enum": [
+              "intelbras_8820i",
+              "intelbras_g8",
+              "intelbras_g16"
+            ],
+            "example": "intelbras_8820i",
+            "nullable": false
+          },
+          "host": {
+            "type": "string",
+            "description": "Host (IP ou DNS) de acesso à OLT",
+            "example": "10.0.0.10",
+            "nullable": false
+          },
+          "port": {
+            "type": "number",
+            "description": "Porta de acesso à OLT",
+            "example": 22,
+            "nullable": false
+          },
+          "protocol": {
+            "type": "string",
+            "description": "Protocolo de conexão com a OLT",
+            "enum": [
+              "ssh",
+              "telnet"
+            ],
+            "example": "ssh",
+            "nullable": false
+          },
+          "credential_ref": {
+            "type": "string",
+            "description": "Referência da credencial (NUNCA a senha em si) resolvida no momento da conexão",
+            "example": "olt:matriz-01",
+            "nullable": false
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Timeout (ms) aplicado aos comandos da OLT",
+            "example": 30000,
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "brand",
+          "model",
+          "host",
+          "port",
+          "protocol",
+          "credential_ref"
+        ]
+      },
+      "OltResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Identificador único da OLT",
+            "example": 1,
+            "nullable": false
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome amigável da OLT",
+            "example": "OLT-Matriz-01",
+            "nullable": false
+          },
+          "brand": {
+            "type": "string",
+            "description": "Fabricante da OLT",
+            "enum": [
+              "intelbras",
+              "fiberhome"
+            ],
+            "example": "intelbras",
+            "nullable": false
+          },
+          "model": {
+            "type": "string",
+            "description": "Modelo da OLT",
+            "enum": [
+              "intelbras_8820i",
+              "intelbras_g8",
+              "intelbras_g16"
+            ],
+            "example": "intelbras_8820i",
+            "nullable": false
+          },
+          "host": {
+            "type": "string",
+            "description": "Host (IP ou DNS) de acesso à OLT",
+            "example": "10.0.0.10",
+            "nullable": false
+          },
+          "port": {
+            "type": "number",
+            "description": "Porta de acesso à OLT",
+            "example": 22,
+            "nullable": false
+          },
+          "protocol": {
+            "type": "string",
+            "description": "Protocolo de conexão com a OLT",
+            "enum": [
+              "ssh",
+              "telnet"
+            ],
+            "example": "ssh",
+            "nullable": false
+          },
+          "credential_ref": {
+            "type": "string",
+            "description": "Referência da credencial resolvida no momento da conexão",
+            "example": "olt:matriz-01",
+            "nullable": false
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Timeout (ms) aplicado aos comandos da OLT",
+            "example": 30000,
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "Data de criação do registro",
+            "example": "2026-06-20T12:00:00.000Z",
+            "nullable": false
+          },
+          "updated_at": {
+            "type": "string",
+            "description": "Data da última atualização do registro",
+            "example": "2026-06-20T12:00:00.000Z",
+            "nullable": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "model",
+          "host",
+          "port",
+          "protocol",
+          "credential_ref",
+          "timeout",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "UpdateOltDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Nome amigável da OLT",
+            "example": "OLT-Matriz-01",
+            "nullable": false
+          },
+          "brand": {
+            "type": "string",
+            "description": "Fabricante da OLT",
+            "enum": [
+              "intelbras",
+              "fiberhome"
+            ],
+            "example": "intelbras",
+            "nullable": false
+          },
+          "model": {
+            "type": "string",
+            "description": "Modelo da OLT",
+            "enum": [
+              "intelbras_8820i",
+              "intelbras_g8",
+              "intelbras_g16"
+            ],
+            "example": "intelbras_8820i",
+            "nullable": false
+          },
+          "host": {
+            "type": "string",
+            "description": "Host (IP ou DNS) de acesso à OLT",
+            "example": "10.0.0.10",
+            "nullable": false
+          },
+          "port": {
+            "type": "number",
+            "description": "Porta de acesso à OLT",
+            "example": 22,
+            "nullable": false
+          },
+          "protocol": {
+            "type": "string",
+            "description": "Protocolo de conexão com a OLT",
+            "enum": [
+              "ssh",
+              "telnet"
+            ],
+            "example": "ssh",
+            "nullable": false
+          },
+          "credential_ref": {
+            "type": "string",
+            "description": "Referência da credencial (NUNCA a senha em si) resolvida no momento da conexão",
+            "example": "olt:matriz-01",
+            "nullable": false
+          },
+          "timeout": {
+            "type": "number",
+            "description": "Timeout (ms) aplicado aos comandos da OLT",
+            "example": 30000,
+            "nullable": true
+          }
+        }
+      },
       "OltsProvisionDto": {
         "type": "object",
         "properties": {
-          "olt_id": {
-            "type": "string",
-            "description": "ID da OLT a ser provisionada",
-            "example": "aaaa1111-2222-3333-4444-555555555555",
+          "id": {
+            "type": "number",
+            "description": "Identificador único da OLT",
+            "example": 1,
             "nullable": false
           },
           "ont_id": {
@@ -210,7 +615,7 @@
           }
         },
         "required": [
-          "olt_id",
+          "id",
           "ont_id"
         ]
       },
@@ -231,10 +636,10 @@
       "OltsDeprovisionDto": {
         "type": "object",
         "properties": {
-          "olt_id": {
-            "type": "string",
-            "description": "ID da OLT a ser desprovisionada",
-            "example": "aaaa1111-2222-3333-4444-555555555555",
+          "id": {
+            "type": "number",
+            "description": "Identificador único da OLT",
+            "example": 1,
             "nullable": false
           },
           "ont_id": {
@@ -245,7 +650,7 @@
           }
         },
         "required": [
-          "olt_id",
+          "id",
           "ont_id"
         ]
       },
@@ -266,10 +671,10 @@
       "OltsRebootDto": {
         "type": "object",
         "properties": {
-          "olt_id": {
-            "type": "string",
-            "description": "ID da OLT",
-            "example": "aaaa1111-2222-3333-4444-555555555555",
+          "id": {
+            "type": "number",
+            "description": "Identificador único da OLT",
+            "example": 1,
             "nullable": false
           },
           "ont_id": {
@@ -280,7 +685,7 @@
           }
         },
         "required": [
-          "olt_id",
+          "id",
           "ont_id"
         ]
       },
