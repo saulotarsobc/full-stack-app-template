@@ -54,6 +54,8 @@ services:
       start_period: 20s
     volumes:
       - syntor-isp-dev-rabbitmq-data:/var/lib/rabbitmq
+      # Habilita shovel + shovel_management (mover mensagens entre filas pela UI)
+      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
     networks:
       - syntor-isp-dev-network
     ports:
@@ -62,8 +64,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "1"
-          memory: 512M
+          cpus: "2"
+          memory: 2G
 
   api:
     build:
@@ -89,7 +91,7 @@ services:
     networks:
       - syntor-isp-dev-network
     deploy:
-      replicas: 0
+      replicas: 1
       resources:
         limits:
           cpus: "0.5"
@@ -100,9 +102,9 @@ services:
       context: .
       dockerfile: apps/worker-olts/Dockerfile
     restart: unless-stopped
-    depends_on:
-      rabbitmq:
-        condition: service_healthy
+    # depends_on:
+    #   rabbitmq:
+    #     condition: service_healthy
     environment:
       RABBITMQ_URL: amqp://dev:dev@rabbitmq:5672
       TZ: America/Sao_Paulo
@@ -113,7 +115,27 @@ services:
       resources:
         limits:
           cpus: "0.5"
-          memory: 100M
+          memory: 256M
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3000
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3001:3001"
+    networks:
+      - syntor-isp-dev-network
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2G
 
 networks:
   syntor-isp-dev-network:
