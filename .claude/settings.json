@@ -3,12 +3,11 @@
     "allow": [
       "Bash(npm run *)",
       "PowerShell(npm run *)",
-
       "Bash(npm i *)",
       "PowerShell(npm i *)",
-
       "Bash(npm install *)",
-      "PowerShell(npm install *)"
+      "PowerShell(npm install *)",
+      "PowerShell(npm run build *)"
     ]
   }
 }
