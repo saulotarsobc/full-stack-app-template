@@ -55,7 +55,7 @@ services:
     volumes:
       - syntor-isp-dev-rabbitmq-data:/var/lib/rabbitmq
       # Habilita shovel + shovel_management (mover mensagens entre filas pela UI)
-      - ./rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - ./docker/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
     networks:
       - syntor-isp-dev-network
     ports:
