@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { olts_brand, olts_model, olts_protocol } from "@prisma/client";
+import { olts_brand, olts_model, olts_protocol } from "@syntor-isp/prisma";
 
 export class OltResponseDto {
   @ApiProperty({

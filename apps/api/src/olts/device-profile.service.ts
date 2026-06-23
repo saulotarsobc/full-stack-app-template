@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { olts as Olt } from "@prisma/client";
 import { DeviceProfile } from "@syntor-isp/common";
+import type { olts as Olt } from "@syntor-isp/prisma";
 
 @Injectable()
 export class DeviceProfileService {

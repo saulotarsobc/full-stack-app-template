@@ -4,14 +4,18 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/api/package.json ./apps/api/
 COPY packages/common/package.json ./packages/common/
+COPY packages/env/package.json ./packages/env/
+COPY packages/prisma/package.json ./packages/prisma/
+COPY packages/intelbras-8820i/package.json ./packages/intelbras-8820i/
+COPY packages/vault/package.json ./packages/vault/
 
 RUN npm ci
 
 COPY . .
-# Gera o Prisma Client (necessário para o nest build compilar). `generate` não
-# conecta no banco; DATABASE_URL dummy só satisfaz o parse da config.
-RUN cd apps/api && DATABASE_URL="mysql://user:pass@db:3306/db" npx prisma generate
-# Builda apenas a API e suas deps de workspace (common) — não o monorepo inteiro
+# Builda apenas a API e suas deps de workspace (common, env, prisma, …). O
+# Prisma Client é gerado pelo build de @syntor-isp/prisma (`prisma generate`),
+# que roda antes do build da API na ordem do Turbo. `generate` não conecta no
+# banco.
 RUN npx turbo run build --filter=@syntor/isp-api
 RUN test -f apps/api/dist/src/main.js
 
@@ -24,6 +28,16 @@ COPY --from=builder /app/package-lock.json /app/package-lock.json
 # common é compilado (a API valida o contrato em runtime: zod/schemas) — precisa do dist
 COPY --from=builder /app/packages/common/package.json ./packages/common/package.json
 COPY --from=builder /app/packages/common/dist ./packages/common/dist
+# env carrega/valida o .env único da raiz (zod + dotenv) em runtime
+COPY --from=builder /app/packages/env/package.json ./packages/env/package.json
+COPY --from=builder /app/packages/env/dist ./packages/env/dist
+# prisma concentra PrismaService/PrismaModule + Prisma Client (driver mariadb)
+COPY --from=builder /app/packages/prisma/package.json ./packages/prisma/package.json
+COPY --from=builder /app/packages/prisma/dist ./packages/prisma/dist
+COPY --from=builder /app/packages/intelbras-8820i/package.json ./packages/intelbras-8820i/package.json
+COPY --from=builder /app/packages/intelbras-8820i/dist ./packages/intelbras-8820i/dist
+COPY --from=builder /app/packages/vault/package.json ./packages/vault/package.json
+COPY --from=builder /app/packages/vault/dist ./packages/vault/dist
 
 COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
 COPY --from=builder /app/apps/api/dist ./apps/api/dist

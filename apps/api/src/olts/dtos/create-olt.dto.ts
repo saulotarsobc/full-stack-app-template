@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { $Enums } from "@prisma/client";
+import { $Enums } from "@syntor-isp/prisma";
 import { IsEnum, IsInt, IsNotEmpty, IsOptional, IsPositive, IsString } from "class-validator";
 
 export class CreateOltDto {

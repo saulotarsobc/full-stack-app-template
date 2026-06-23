@@ -1,5 +1,5 @@
 import { Logger, OnModuleInit } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { env } from "@syntor-isp/env";
 import { WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
 import { OltsQueues, safeParseNotification } from "@syntor-isp/common";
 import { ChannelModel, ConfirmChannel, ConsumeMessage, connect } from "amqplib";
@@ -20,15 +20,12 @@ export class DevicesNotificationsService implements OnModuleInit {
   @WebSocketServer()
   private server: Server;
 
-  constructor(private readonly configService: ConfigService) {}
-
   async onModuleInit() {
     await this.oltsNotifications();
   }
 
   private async oltsNotifications() {
-    const rabbitUrl = this.configService.getOrThrow<string>("RABBITMQ_URL");
-    this.connection = await connect(rabbitUrl);
+    this.connection = await connect(env.RABBITMQ_URL);
     this.channel = await this.connection.createConfirmChannel();
 
     await this.channel.consume(OltsQueues.Notifications, (msg: ConsumeMessage | null) => {
