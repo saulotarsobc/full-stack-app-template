@@ -18,8 +18,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000";
 configureApiClient({ baseURL: API_URL });
 
 // Mapeia o tipo de tarefa para a função tipada gerada pelo Orval. As três
-// aceitam o mesmo payload ({ id, ont_id }) e devolvem { task_id }.
-const TASK_FN: Record<TaskType, (dto: { id: number; ont_id: string }) => Promise<{ task_id: string }>> = {
+// aceitam o mesmo payload ({ olt_id, ont_id }) e devolvem { task_id }.
+const TASK_FN: Record<TaskType, (dto: { olt_id: number; ont_id: number }) => Promise<{ task_id: string }>> = {
   provision: oltsControllerProvision,
   deprovision: oltsControllerDeprovision,
   reboot: oltsControllerReboot,

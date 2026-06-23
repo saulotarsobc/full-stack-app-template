@@ -10,8 +10,8 @@ async function bootstrap() {
 }
 bootstrap()
   .then(() => {
-    logger.log("`@syntor/isp-worker-onts` iniciado");
+    logger.log("`@syntor-isp/worker-olts-sync` iniciado");
   })
   .catch(() => {
-    logger.error("Falha ao iniciar `@syntor/isp-worker-onts`");
+    logger.error("Falha ao iniciar `@syntor-isp/worker-olts-sync`");
   });

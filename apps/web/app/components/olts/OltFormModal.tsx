@@ -75,8 +75,7 @@ export function OltFormModal({ olt, onClose, onSaved }: OltFormModalProps) {
     };
 
     try {
-      const saved =
-        isEdit && olt ? await oltsControllerUpdate(olt.id, payload) : await oltsControllerCreate(payload);
+      const saved = isEdit && olt ? await oltsControllerUpdate(olt.id, payload) : await oltsControllerCreate(payload);
       onSaved(saved);
     } catch (err) {
       setError(getApiErrorMessage(err));

@@ -1,9 +1,5 @@
 import type { CreateOltDtoBrand, CreateOltDtoModel } from "@syntor-isp/api-client";
 
-/**
- * Opções suportadas hoje. `value` é o valor do enum trafegado na API;
- * `label` é o texto amigável exibido na UI.
- */
 export const BRAND_OPTIONS: { value: CreateOltDtoBrand; label: string }[] = [
   { value: "intelbras", label: "Intelbras" },
   { value: "fiberhome", label: "FiberHome" },
