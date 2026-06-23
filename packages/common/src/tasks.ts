@@ -14,16 +14,16 @@ export const TaskTypes = {
 // exigirem (gpon/onu/serial/perfil de serviço), os campos entram aqui — um
 // único lugar, validado, compartilhado por API e worker.
 export const ProvisionPayloadSchema = z.object({
-  ont_id: z.string().min(1),
+  ont_id: z.number(),
 });
 export type ProvisionPayload = z.infer<typeof ProvisionPayloadSchema>;
 
 export const DeprovisionPayloadSchema = z.object({
-  ont_id: z.string().min(1),
+  ont_id: z.number(),
 });
 export type DeprovisionPayload = z.infer<typeof DeprovisionPayloadSchema>;
 
 export const RebootPayloadSchema = z.object({
-  ont_id: z.string().min(1),
+  ont_id: z.number(),
 });
 export type RebootPayload = z.infer<typeof RebootPayloadSchema>;

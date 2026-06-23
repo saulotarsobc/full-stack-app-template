@@ -15,9 +15,9 @@ export type OltConnection = {
 export type ProgressUpdate = { msg: string; log?: string };
 export type ProgressFn = (update: ProgressUpdate) => void | Promise<void>;
 
-export type ProvisionInput = { ont_id: string };
-export type DeprovisionInput = { ont_id: string };
-export type RebootInput = { ont_id: string };
+export type ProvisionInput = { ont_id: number };
+export type DeprovisionInput = { ont_id: number };
+export type RebootInput = { ont_id: number };
 
 // Resultado terminal de uma operação. `log` opcional alimenta a notificação final.
 export type DriverResult = { log?: string };

@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsNotEmpty, IsNumber, IsUUID } from "class-validator";
+import { IsNotEmpty, IsNumber } from "class-validator";
 
 export class OltsRebootDto {
   @IsNumber()
@@ -10,16 +10,15 @@ export class OltsRebootDto {
     type: Number,
     nullable: false,
   })
-  id: number;
+  olt_id: number;
 
-  @IsUUID()
+  @IsNumber()
   @IsNotEmpty()
   @ApiProperty({
     description: "ID da ONT a ser rebootada",
-    example: "bbbb2222-3333-4444-5555-666666666666",
-    type: String,
+    example: 1,
+    type: Number,
     nullable: false,
-    required: true,
   })
-  ont_id: string;
+  ont_id: number;
 }

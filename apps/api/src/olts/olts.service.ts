@@ -118,10 +118,10 @@ export class OltsService {
   }
 
   async provision(data: OltsProvisionDto): Promise<OltsProvisionReponseDto> {
-    this.logger.log(`Iniciando provisionamento. OLT:${data.id}. ONT:${data.ont_id}`);
+    this.logger.log(`Iniciando provisionamento. OLT:${data.olt_id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const olt = await this.getOrThrow(data.id);
+    const olt = await this.getOrThrow(data.olt_id);
     const device = this.deviceProfile.build(olt);
 
     const envelope: ProvisionEnvelope = {
@@ -132,7 +132,9 @@ export class OltsService {
       issued_at: new Date().toISOString(),
       trace_id: taskId,
       device,
-      payload: { ont_id: data.ont_id },
+      payload: {
+        ont_id: data.ont_id,
+      },
     };
 
     const published = await this.rabbitmqService.publishOltTask(envelope);
@@ -140,10 +142,10 @@ export class OltsService {
   }
 
   async deprovision(data: OltsDeprovisionDto): Promise<OltsDeprovisionReponseDto> {
-    this.logger.log(`Iniciando desprovisionamento. OLT:${data.id}. ONT:${data.ont_id}`);
+    this.logger.log(`Iniciando desprovisionamento. OLT:${data.olt_id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const olt = await this.getOrThrow(data.id);
+    const olt = await this.getOrThrow(data.olt_id);
     const device = this.deviceProfile.build(olt);
 
     const envelope: DeprovisionEnvelope = {
@@ -154,7 +156,9 @@ export class OltsService {
       issued_at: new Date().toISOString(),
       trace_id: taskId,
       device,
-      payload: { ont_id: data.ont_id },
+      payload: {
+        ont_id: data.ont_id,
+      },
     };
 
     const published = await this.rabbitmqService.publishOltTask(envelope);
@@ -162,10 +166,10 @@ export class OltsService {
   }
 
   async reboot(data: OltsRebootDto): Promise<OltsRebootResponseDto> {
-    this.logger.log(`Iniciando reboot. OLT:${data.id}. ONT:${data.ont_id}`);
+    this.logger.log(`Iniciando reboot. OLT:${data.olt_id}. ONT:${data.ont_id}`);
 
     const taskId = randomUUID();
-    const olt = await this.getOrThrow(data.id);
+    const olt = await this.getOrThrow(data.olt_id);
     const device = this.deviceProfile.build(olt);
 
     const envelope: RebootEnvelope = {
@@ -176,7 +180,9 @@ export class OltsService {
       issued_at: new Date().toISOString(),
       trace_id: taskId,
       device,
-      payload: { ont_id: data.ont_id },
+      payload: {
+        ont_id: data.ont_id,
+      },
     };
 
     const published = await this.rabbitmqService.publishOltTask(envelope);
