@@ -38,8 +38,11 @@ apps/
   api/                    # NestJS API — HTTP endpoints, publishes tasks to RabbitMQ
   worker-bras/            # Worker for BRAS devices (placeholder)
   worker-olts/            # Worker for OLT devices
+  worker-onts/            # NestJS cron worker — syncs ONT inventory into the DB
 packages/
   common/                 # Shared message contract (zod schemas + topology) — compiled
+  env/                    # Shared env contract (zod-validated `env`, single root .env) — compiled
+  prisma/                 # DB owner — PrismaModule/Service + schema.prisma + TypeORM migrations — compiled
   intelbras-8820i/        # Intelbras 8820i OLT driver library
   olt-driver-core/        # OltDriver interface + DriverRegistry (brand/model abstraction)
 ```
@@ -47,10 +50,14 @@ packages/
 ### Package dependency model
 
 - `packages/common` (`@syntor-isp/common`) — the **message contract** between API and workers (single source of truth). Compiled to `dist/` with `tsc` because it ships runtime code (zod schemas, RabbitMQ topology constants, `safeParseEnvelope`/`safeParseNotification`). Depends on `zod`. Must be built before apps that use it.
+- `packages/env` (`@syntor-isp/env`) — the **env contract**. Exports a single zod-validated `env` object every app/package reads from (`env.DB_HOST`, `env.RABBITMQ_URL`, …) instead of `ConfigService`/`process.env`. There is **one `.env` at the repo root** (gitignored; `.env.example` documents it); `loadEnvFile()` walks up from `cwd` to find it and loads it into `process.env` (in Docker the vars come from the container env, so no file is required). Validation is **lazy and per-field**: `env.X` validates only `X` on first access, so each app only needs the vars it actually reads (mirrors the old `getOrThrow` semantics + adds format checks). Depends on `zod` + `dotenv`. Build before everything else.
+- `packages/prisma` (`@syntor-isp/prisma`) — the **single owner of everything DB**. Holds `PrismaModule`/`PrismaService` (the service reads connection settings from `@syntor-isp/env`, not `ConfigService`), `prisma/schema.prisma`, the TypeORM datasource + `typeorm/migration/*`, and the `migrate`/`prisma:generate`/`prisma:pull` scripts. Re-exports `@prisma/client`, so apps import Prisma types/enums (`olts`, `onts`, `$Enums`) from `@syntor-isp/prisma`. `src/` compiles via `tsconfig.build.json`; the root-level CLI files (datasource, `prisma.config.ts`, `scripts/`, `typeorm/`) run under `ts-node` against the base `tsconfig.json` and are excluded from the build. `build` runs `prisma generate && tsc` (generate is offline — needs only the schema). Depends on `@syntor-isp/env`, `@nestjs/common`, `@prisma/client`, `@prisma/adapter-mariadb`.
 - `packages/intelbras-8820i` (`@syntor-isp/intelbras-8820i`) — compiled to `dist/` with `tsc`. Must be built before apps that use it.
 - `packages/olt-driver-core` (`@syntor-isp/olt-driver-core`) — the `OltDriver` interface and `DriverRegistry` (keyed by `${brand}:${model}`); compiled to `dist/`. Decoupled from the messaging contract.
 
-Turbo builds deps before apps via `dependsOn: ["^build"]`.
+Turbo builds deps before apps via `dependsOn: ["^build"]`: `env` → `prisma` → apps. Workspace `dependencies` enforce the order — no manual sequencing.
+
+**DB migrations now live in `packages/prisma`.** Run them from there: `npm run migrate -w @syntor-isp/prisma` (interactive create/up/down), or `migrate:up`/`migrate:down` (TypeORM `migration:run`/`revert` → `prisma db pull` → `prisma generate`). The datasource and `prisma.config.ts` read the root `.env` via `@syntor-isp/env`.
 
 ### Message contract (API ↔ workers)
 
@@ -100,7 +107,7 @@ npm run build
 
 ### Docker
 
-`apps/worker-olts/Dockerfile` uses a two-stage build. The runner stage copies the `dist/` of the app and of every workspace package the worker needs at runtime — `packages/common`, `packages/intelbras-8820i`, `packages/olt-driver-core` — plus all workspace `package.json` files so `npm ci --omit=dev` can create the symlinks and install `zod` (a runtime dep of `common`). **`packages/common` now has a `dist/` and must be copied** (it carries the runtime contract code, not just types).
+Each app `Dockerfile` uses a two-stage build. The runner stage copies the `dist/` + `package.json` of the app and of **every workspace package it needs at runtime**, so `npm ci --omit=dev` can recreate the symlinks and install transitive runtime deps. When adding a workspace dependency to an app, add its copy lines to that app's Dockerfile. Notably: `packages/env` (carries the zod-validated `env`; pulls in `zod` + `dotenv`) is needed by any app that reads config, and `packages/prisma` (carries `PrismaService` + re-exported `@prisma/client`; pulls in `@prisma/adapter-mariadb`) by the DB apps. The Prisma Client itself is generated in the builder by the `@syntor-isp/prisma` build step; the `api` runner copies `node_modules/.prisma` + `node_modules/@prisma/client` from the builder because `npm ci --omit=dev` reinstalls only the stub.
 
 `docker-compose.yaml` runs the infra (MariaDB + RabbitMQ) plus the apps: `api` and `worker-olts`, each with `deploy.replicas: 2`. The two `api` replicas share the host-port range `3000-3001:3000` (Compose assigns one host port per replica). `worker-olts` exposes no ports — with `prefetch(1)` each replica handles one task at a time, so two replicas double provisioning throughput. Limits: worker 100 MB / 0.5 CPU, api 256 MB / 0.5 CPU. Both build from repo-root context with their app `Dockerfile`. Apps reach infra by service name over `syntor-isp-dev-network` (`amqp://dev:dev@rabbitmq:5672`, `DB_HOST=database`).
 

@@ -21,17 +21,6 @@
       "dependsOn": ["^prisma:generate"],
       "cache": false
     },
-    "migrate": {
-      "cache": false,
-      "persistent": true,
-      "interactive": true
-    },
-    "migrate:up": {
-      "cache": false
-    },
-    "migrate:down": {
-      "cache": false
-    },
     "format": {
       "cache": false
     },

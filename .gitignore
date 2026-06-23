@@ -39,5 +39,6 @@ yarn-error.log*
 
 # TypeScript
 tsconfig.tsbuildinfo
+*.tsbuildinfo
 deploy.log
 sentinel-build.log
