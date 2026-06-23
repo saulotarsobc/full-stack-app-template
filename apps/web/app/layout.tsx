@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import { ColorSchemeScript, mantineHtmlProps, MantineProvider } from "@mantine/core";
+import type { Metadata } from "next";
 import { theme } from "../theme";
 
-import "./globals.css";
+import "@mantine/code-highlight/styles.css";
 import "@mantine/core/styles.css";
 import "@mantine/dates/styles.css";
 import "@mantine/dropzone/styles.css";
-import "@mantine/code-highlight/styles.css";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Syntor ISP",
