@@ -117,9 +117,9 @@ export interface UpdateOltDto {
 
 export interface OltsProvisionDto {
   /** Identificador único da OLT */
-  id: number;
+  olt_id: number;
   /** ID da ONT a ser provisionada */
-  ont_id: string;
+  ont_id: number;
 }
 
 export interface OltsProvisionReponseDto {
@@ -129,9 +129,9 @@ export interface OltsProvisionReponseDto {
 
 export interface OltsDeprovisionDto {
   /** Identificador único da OLT */
-  id: number;
+  olt_id: number;
   /** ID da ONT a ser desprovisionada */
-  ont_id: string;
+  ont_id: number;
 }
 
 export interface OltsDeprovisionReponseDto {
@@ -141,9 +141,9 @@ export interface OltsDeprovisionReponseDto {
 
 export interface OltsRebootDto {
   /** Identificador único da OLT */
-  id: number;
+  olt_id: number;
   /** ID da ONT a ser rebootada */
-  ont_id: string;
+  ont_id: number;
 }
 
 export interface OltsRebootResponseDto {

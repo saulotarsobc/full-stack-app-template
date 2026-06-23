@@ -651,21 +651,21 @@
       "OltsProvisionDto": {
         "type": "object",
         "properties": {
-          "id": {
+          "olt_id": {
             "type": "number",
             "description": "Identificador único da OLT",
             "example": 1,
             "nullable": false
           },
           "ont_id": {
-            "type": "string",
+            "type": "number",
             "description": "ID da ONT a ser provisionada",
-            "example": "bbbb2222-3333-4444-5555-666666666666",
+            "example": 2,
             "nullable": false
           }
         },
         "required": [
-          "id",
+          "olt_id",
           "ont_id"
         ]
       },
@@ -686,21 +686,21 @@
       "OltsDeprovisionDto": {
         "type": "object",
         "properties": {
-          "id": {
+          "olt_id": {
             "type": "number",
             "description": "Identificador único da OLT",
             "example": 1,
             "nullable": false
           },
           "ont_id": {
-            "type": "string",
+            "type": "number",
             "description": "ID da ONT a ser desprovisionada",
-            "example": "bbbb2222-3333-4444-5555-666666666666",
+            "example": 1,
             "nullable": false
           }
         },
         "required": [
-          "id",
+          "olt_id",
           "ont_id"
         ]
       },
@@ -721,21 +721,21 @@
       "OltsRebootDto": {
         "type": "object",
         "properties": {
-          "id": {
+          "olt_id": {
             "type": "number",
             "description": "Identificador único da OLT",
             "example": 1,
             "nullable": false
           },
           "ont_id": {
-            "type": "string",
+            "type": "number",
             "description": "ID da ONT a ser rebootada",
-            "example": "bbbb2222-3333-4444-5555-666666666666",
+            "example": 1,
             "nullable": false
           }
         },
         "required": [
-          "id",
+          "olt_id",
           "ont_id"
         ]
       },
