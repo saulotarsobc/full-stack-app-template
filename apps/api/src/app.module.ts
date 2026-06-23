@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { PrismaModule } from "@syntor-isp/prisma";
+import { PrismaModule } from "@syntor-isp/database";
 import { AppController } from "./app.controller";
 import { AppService } from "./app.service";
 import { BrasModule } from "./bras/bras.module";

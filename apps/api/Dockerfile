@@ -13,7 +13,7 @@ RUN npm ci
 
 COPY . .
 # Builda apenas a API e suas deps de workspace (common, env, prisma, …). O
-# Prisma Client é gerado pelo build de @syntor-isp/prisma (`prisma generate`),
+# Prisma Client é gerado pelo build de @syntor-isp/database (`prisma generate`),
 # que roda antes do build da API na ordem do Turbo. `generate` não conecta no
 # banco.
 RUN npx turbo run build --filter=@syntor/isp-api

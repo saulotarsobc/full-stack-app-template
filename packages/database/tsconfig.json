@@ -11,6 +11,6 @@
     "strict": true,
     "strictNullChecks": true,
     "forceConsistentCasingInFileNames": true,
-    "noImplicitAny": false
-  }
+    "noImplicitAny": false,
+  },
 }

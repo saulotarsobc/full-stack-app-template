@@ -2,7 +2,7 @@ import { MigrationInterface, QueryRunner, Table } from "typeorm";
 import { idColumn } from "../columns/idColumn";
 import { timestampColumn } from "../columns/timestampColumn";
 
-export class CreateOltTable1781966076603 implements MigrationInterface {
+export class CreateTableOlts1781966076603 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
       new Table({

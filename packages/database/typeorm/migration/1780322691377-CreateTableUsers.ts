@@ -1,7 +1,8 @@
 import { MigrationInterface, QueryRunner, Table, TableIndex } from "typeorm";
 import { idColumn } from "../columns/idColumn";
+import { timestampColumn } from "../columns/timestampColumn";
 
-export class CreateUserTable1780322691377 implements MigrationInterface {
+export class CreateTableUsers1780322691377 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.createTable(
       new Table({
@@ -23,6 +24,8 @@ export class CreateUserTable1780322691377 implements MigrationInterface {
             type: "varchar",
             isNullable: false,
           },
+          timestampColumn("created_at"),
+          timestampColumn("updated_at"),
         ],
       }),
     );

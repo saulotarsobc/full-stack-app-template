@@ -1,5 +1,5 @@
 {
-  "name": "@syntor-isp/prisma",
+  "name": "@syntor-isp/database",
   "version": "0.0.1",
   "scripts": {
     "build": "prisma generate && tsc -p tsconfig.build.json",

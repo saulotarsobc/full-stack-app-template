@@ -7,8 +7,8 @@ import {
   TaskTypes,
 } from "@syntor-isp/common";
 import { Intelbras8820i } from "@syntor-isp/intelbras-8820i";
-import type { olts as Olt } from "@syntor-isp/prisma";
-import { PrismaService } from "@syntor-isp/prisma";
+import type { olts as Olt } from "@syntor-isp/database";
+import { PrismaService } from "@syntor-isp/database";
 import { Vault } from "@syntor-isp/vault";
 import { randomUUID } from "node:crypto";
 import { OltsDeprovisionDto } from "src/olts/dtos/olts-deprovision.dto";

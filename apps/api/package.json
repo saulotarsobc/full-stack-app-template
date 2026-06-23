@@ -20,7 +20,7 @@
     "@syntor-isp/common": "*",
     "@syntor-isp/env": "*",
     "@syntor-isp/intelbras-8820i": "*",
-    "@syntor-isp/prisma": "*",
+    "@syntor-isp/database": "*",
     "@syntor-isp/vault": "*",
     "@nestjs/common": "^11.1.27",
     "@nestjs/core": "^11.1.27",
