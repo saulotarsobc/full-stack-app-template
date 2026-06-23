@@ -1,6 +1,5 @@
-import dotenv from "dotenv";
+import { env } from "@syntor-isp/env";
 import { Logger } from "../logger.js";
-dotenv.config();
 
 const log = new Logger("CONFIG");
 
@@ -9,19 +8,9 @@ export interface Config {
 }
 
 export function load(): Config {
-  const rabbitURL = process.env["RABBITMQ_URL"];
-
-  if (!rabbitURL) {
-    log.error("RABBITMQ_URL não está definido — abortando");
-    process.exit(1);
-  }
-
-  if (!/^amqps?:\/\/.+/.test(rabbitURL)) {
-    log.error("RABBITMQ_URL não parece uma URL AMQP válida — abortando", {
-      value: rabbitURL,
-    });
-    process.exit(1);
-  }
+  // A validação (presença + formato amqp:// da RABBITMQ_URL) vive no schema zod
+  // de @syntor-isp/env; o acesso abaixo dispara a validação e lança em caso de erro.
+  const rabbitURL = env.RABBITMQ_URL;
 
   log.info("Config carregada", {
     rabbitURL: rabbitURL.replace(/:\/\/.*@/, "://<redacted>@"),
