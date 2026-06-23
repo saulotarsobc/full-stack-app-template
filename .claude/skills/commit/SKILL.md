@@ -1,6 +1,6 @@
 ---
-alwaysApply: true
-scene: git_message
+name: commit
+description: "Use when: Realizar commit no git"
 ---
 
 # .git-commit-message-instructions
