@@ -5,6 +5,8 @@ import { envSchema, type Env } from "./schema.js";
 export { loadEnvFile, parseEnv } from "./load.js";
 export { envSchema, type Env } from "./schema.js";
 
+loadEnvFile();
+
 const shape = envSchema.shape as Record<string, ZodTypeAny>;
 const cache = new Map<string, unknown>();
 

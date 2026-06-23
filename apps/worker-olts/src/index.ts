@@ -1,4 +1,5 @@
 import { OltsParkingQueues, OltsQueues, TaskTypes } from "@syntor-isp/common";
+import "@syntor-isp/env";
 import { load } from "./configs/config.js";
 import { driverRegistry } from "./drivers/registry.js";
 import { Logger } from "./logger.js";
