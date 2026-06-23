@@ -73,11 +73,15 @@ async function declareConsumerQueue(ch: Channel, queue: string, bindKey: string)
 
 // Filas DLQ sink (routing key = nome da própria fila)
 async function declareDLQ(ch: Channel, queue: string): Promise<void> {
-  const q = await ch.assertQueue(queue, { durable: true });
+  const q = await ch.assertQueue(queue, {
+    durable: true,
+  });
   await ch.bindQueue(q.queue, OLTS_DLQ_EXCHANGE, queue);
 }
 
 // Filas de parking — duráveis e standalone (recebem via sendToQueue)
 async function declareParking(ch: Channel, queue: string): Promise<void> {
-  await ch.assertQueue(queue, { durable: true });
+  await ch.assertQueue(queue, {
+    durable: true,
+  });
 }

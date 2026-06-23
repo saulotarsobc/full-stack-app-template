@@ -11,7 +11,7 @@ export class AppService {
 
   constructor(private readonly prismaService: PrismaService) {}
 
-  @Cron(CronExpression.EVERY_HOUR)
+  @Cron(CronExpression.EVERY_30_SECONDS)
   async intelbras_88201() {
     this.logger.debug("Called intelbras_88201");
 

@@ -36,7 +36,7 @@ export async function startTaskConsumer(
           const taskId = extractTaskId(msg.content);
           const reason = parsed.ok
             ? `task_type inesperado na fila ${cfg.queue}: ${parsed.value.task_type}`
-            : parsed.error;
+            : (parsed as any).error;
 
           log.error("Mensagem inválida — enviando para parking", { task_id: taskId, error: reason });
 

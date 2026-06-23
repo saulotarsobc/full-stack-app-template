@@ -9,8 +9,6 @@ import {
 import type { Channel } from "amqplib";
 import { Logger } from "../../logger.js";
 
-const log = new Logger("NOTIFICATION");
-
 // Campos de domínio que o chamador fornece; `v` e `at` são carimbados aqui,
 // garantindo que toda notificação saia no contrato compartilhado.
 export type NotificationInput = {
@@ -23,6 +21,8 @@ export type NotificationInput = {
 };
 
 export class NotificationService {
+  private logger = new Logger(NotificationService.name);
+
   constructor(private readonly ch: Channel) {}
 
   async publish(input: NotificationInput): Promise<void> {
@@ -39,7 +39,7 @@ export class NotificationService {
       deliveryMode: 2, // persistent
     });
 
-    log.info("Publicado", {
+    this.logger.info("Publicado", {
       task_id: message.task_id,
       trace_id: message.trace_id,
       type: message.type,

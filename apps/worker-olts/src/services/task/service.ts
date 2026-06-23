@@ -4,8 +4,6 @@ import { resolveConnection } from "../../drivers/registry.js";
 import { Logger } from "../../logger.js";
 import { NotificationService } from "../notification/service.js";
 
-const log = new Logger("TASK");
-
 // Mensagem final de sucesso por tipo de tarefa.
 const SUCCESS_MSG: Record<MessageEnvelope["task_type"], string> = {
   provision: "Provisionamento concluído",
@@ -14,6 +12,8 @@ const SUCCESS_MSG: Record<MessageEnvelope["task_type"], string> = {
 };
 
 export class TaskService {
+  private logger = new Logger(TaskService.name);
+
   constructor(
     private readonly notifier: NotificationService,
     private readonly registry: DriverRegistry,
@@ -22,7 +22,7 @@ export class TaskService {
   async execute(env: MessageEnvelope): Promise<void> {
     const { device, task_id, trace_id, task_type } = env;
 
-    log.info("Executando tarefa", {
+    this.logger.info("Executando tarefa", {
       task_id,
       trace_id,
       task_type,
