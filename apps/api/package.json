@@ -17,11 +17,6 @@
     "orval": "npm run generate-openapi && orval"
   },
   "dependencies": {
-    "@syntor-isp/common": "workspace:*",
-    "@syntor-isp/env": "workspace:*",
-    "@syntor-isp/intelbras-8820i": "workspace:*",
-    "@syntor-isp/database": "workspace:*",
-    "@syntor-isp/vault": "workspace:*",
     "@nestjs/common": "^11.1.27",
     "@nestjs/core": "^11.1.27",
     "@nestjs/mapped-types": "*",
@@ -30,6 +25,11 @@
     "@nestjs/platform-socket.io": "^11.1.27",
     "@nestjs/swagger": "^11.4.4",
     "@nestjs/websockets": "^11.1.27",
+    "@syntor-isp/common": "workspace:*",
+    "@syntor-isp/database": "workspace:*",
+    "@syntor-isp/env": "workspace:*",
+    "@syntor-isp/intelbras-8820i": "workspace:*",
+    "@syntor-isp/vault": "workspace:*",
     "amqp-connection-manager": "^5.0.0",
     "amqplib": "^2.0.1",
     "ci": "^2.3.0",
@@ -37,7 +37,8 @@
     "class-validator": "^0.15.1",
     "orval": "^8.18.0",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "socket.io": "^4.8.3"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
