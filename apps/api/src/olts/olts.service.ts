@@ -7,12 +7,12 @@ import {
   TaskTypes,
 } from "@syntor-isp/common";
 import { Intelbras8820i } from "@syntor-isp/intelbras-8820i";
-import type { olts as Olt } from "../database";
-import { PrismaService } from "../database";
 import { Vault } from "@syntor-isp/vault";
 import { randomUUID } from "node:crypto";
 import { OltsDeprovisionDto } from "src/olts/dtos/olts-deprovision.dto";
 import { OltsProvisionDto } from "src/olts/dtos/olts-provision.dto";
+import type { olts as Olt } from "../prisma";
+import { PrismaService } from "../prisma";
 import { RabbitmqService } from "../rabbitmq/rabbitmq.service";
 import { DeviceProfileService } from "./device-profile.service";
 import { CreateOltDto } from "./dtos/create-olt.dto";

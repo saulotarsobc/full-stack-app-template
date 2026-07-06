@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { olts_brand, olts_model, olts_protocol } from "../../database";
+import { olts_brand, olts_model, olts_protocol } from "../../prisma";
 
 export class OltResponseDto {
   @ApiProperty({

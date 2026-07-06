@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger, OnApplicationShutdown, OnModuleInit } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { MessageEnvelope, MessageEnvelopeSchema, OLTS_EXCHANGE, OltsRoutingKeys } from "@syntor-isp/common";
-import { env } from "../env";
 import { ChannelModel, ConfirmChannel, Options, connect } from "amqplib";
 import { BrasDisconnectDto } from "./dtos/brass-disconnect.dto";
 
@@ -17,8 +17,10 @@ export class RabbitmqService implements OnModuleInit, OnApplicationShutdown {
   private connection: ChannelModel;
   private channel: ConfirmChannel;
 
+  constructor(private readonly configService: ConfigService) {}
+
   async onModuleInit() {
-    this.connection = await connect(env.RABBITMQ_URL);
+    this.connection = await connect(this.configService.getOrThrow("RABBITMQ_URL"));
     this.channel = await this.connection.createConfirmChannel();
   }
 

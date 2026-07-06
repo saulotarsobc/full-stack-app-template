@@ -24,6 +24,5 @@
     "paths": {
       "@/*": ["src/*"]
     }
-  },
-  "exclude": ["node_modules", "dist", "scripts", "typeorm", "typeorm-datasource.ts", "prisma.config.ts"]
+  }
 }
