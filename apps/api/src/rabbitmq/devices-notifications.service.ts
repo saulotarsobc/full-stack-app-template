@@ -1,7 +1,7 @@
 import { Logger, OnModuleInit } from "@nestjs/common";
 import { WebSocketGateway, WebSocketServer } from "@nestjs/websockets";
 import { OltsQueues, safeParseNotification } from "@syntor-isp/common";
-import { env } from "@syntor-isp/env";
+import { env } from "../env";
 import { ChannelModel, ConfirmChannel, ConsumeMessage, connect } from "amqplib";
 import { Server } from "socket.io";
 

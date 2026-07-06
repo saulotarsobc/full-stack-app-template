@@ -11,9 +11,9 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - syntor-isp-dev-database-data:/var/lib/mysql
+      - isp-workers-database-data:/var/lib/mysql
     networks:
-      - syntor-isp-dev-network
+      - isp-workers-network
     command:
       [
         "--default-authentication-plugin=mysql_native_password",
@@ -53,11 +53,9 @@ services:
       retries: 10
       start_period: 20s
     volumes:
-      - syntor-isp-dev-rabbitmq-data:/var/lib/rabbitmq
-      # Habilita shovel + shovel_management (mover mensagens entre filas pela UI)
-      - ./docker/rabbitmq/enabled_plugins:/etc/rabbitmq/enabled_plugins:ro
+      - isp-workers-rabbitmq-data:/var/lib/rabbitmq
     networks:
-      - syntor-isp-dev-network
+      - isp-workers-network
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -89,27 +87,7 @@ services:
     ports:
       - "3000:3000"
     networks:
-      - syntor-isp-dev-network
-    deploy:
-      # replicas: 1
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 256M
-
-  worker-olts:
-    build:
-      context: .
-      dockerfile: apps/worker-olts/Dockerfile
-    restart: unless-stopped
-    # depends_on:
-    #   rabbitmq:
-    #     condition: service_healthy
-    environment:
-      RABBITMQ_URL: amqp://dev:dev@rabbitmq:5672
-      TZ: America/Sao_Paulo
-    networks:
-      - syntor-isp-dev-network
+      - isp-workers-network
     deploy:
       # replicas: 1
       resources:
@@ -129,7 +107,7 @@ services:
     ports:
       - "3001:3001"
     networks:
-      - syntor-isp-dev-network
+      - isp-workers-network
     deploy:
       # replicas: 1
       resources:
@@ -138,14 +116,14 @@ services:
           memory: 2G
 
 networks:
-  syntor-isp-dev-network:
-    name: syntor-isp-dev-network
+  isp-workers-network:
+    name: isp-workers-network
     driver: bridge
 
 volumes:
-  syntor-isp-dev-rabbitmq-data:
-    name: syntor-isp-dev-rabbitmq-data
+  isp-workers-rabbitmq-data:
+    name: isp-workers-rabbitmq-data
     driver: local
-  syntor-isp-dev-database-data:
-    name: syntor-isp-dev-database-data
+  isp-workers-database-data:
+    name: isp-workers-database-data
     driver: local

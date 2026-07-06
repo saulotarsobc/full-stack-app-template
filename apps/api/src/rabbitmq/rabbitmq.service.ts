@@ -1,6 +1,6 @@
 import { HttpException, HttpStatus, Injectable, Logger, OnApplicationShutdown, OnModuleInit } from "@nestjs/common";
 import { MessageEnvelope, MessageEnvelopeSchema, OLTS_EXCHANGE, OltsRoutingKeys } from "@syntor-isp/common";
-import { env } from "@syntor-isp/env";
+import { env } from "../env";
 import { ChannelModel, ConfirmChannel, Options, connect } from "amqplib";
 import { BrasDisconnectDto } from "./dtos/brass-disconnect.dto";
 

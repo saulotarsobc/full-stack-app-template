@@ -1,4 +1,14 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["node_modules", "test", "dist", "**/*spec.ts", "orval.config.ts", "scripts"]
+  "exclude": [
+    "node_modules",
+    "test",
+    "dist",
+    "**/*spec.ts",
+    "orval.config.ts",
+    "scripts",
+    "typeorm",
+    "typeorm-datasource.ts",
+    "prisma.config.ts"
+  ]
 }
