@@ -10,8 +10,8 @@
     "prisma:generate": "turbo run prisma:generate",
     "format": "turbo run format",
     "build": "turbo run build",
-    "build::clean": "rimraf .turbo/cache/ && turbo build",
-    "build:api-client": "npm run orval && npm run build --workspace=@syntor-isp/api-client",
+    "build:clean": "rimraf .turbo/cache/ && turbo build",
+    "build:api-client": "pnpm run orval && pnpm --filter @syntor-isp/api-client build",
     "clean": "rimraf .turbo/cache/",
     "lint": "turbo run lint",
     "format:check": "prettier --check .",
@@ -31,14 +31,7 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "npm@11.17.0",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
-  "allowScripts": {
-    "ssh2@1.17.0": true
-  },
+  "packageManager": "pnpm@11.10.0",
   "dependencies": {
     "amqplib": "^2.0.1"
   }

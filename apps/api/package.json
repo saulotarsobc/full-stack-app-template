@@ -17,11 +17,11 @@
     "orval": "npm run generate-openapi && orval"
   },
   "dependencies": {
-    "@syntor-isp/common": "*",
-    "@syntor-isp/env": "*",
-    "@syntor-isp/intelbras-8820i": "*",
-    "@syntor-isp/database": "*",
-    "@syntor-isp/vault": "*",
+    "@syntor-isp/common": "workspace:*",
+    "@syntor-isp/env": "workspace:*",
+    "@syntor-isp/intelbras-8820i": "workspace:*",
+    "@syntor-isp/database": "workspace:*",
+    "@syntor-isp/vault": "workspace:*",
     "@nestjs/common": "^11.1.27",
     "@nestjs/core": "^11.1.27",
     "@nestjs/mapped-types": "*",

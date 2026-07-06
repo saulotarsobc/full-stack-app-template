@@ -13,11 +13,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@syntor-isp/common": "*",
-    "@syntor-isp/env": "*",
-    "@syntor-isp/intelbras-8820i": "*",
-    "@syntor-isp/olt-driver-core": "*",
-    "@syntor-isp/vault": "*",
+    "@syntor-isp/common": "workspace:*",
+    "@syntor-isp/env": "workspace:*",
+    "@syntor-isp/intelbras-8820i": "workspace:*",
+    "@syntor-isp/olt-driver-core": "workspace:*",
+    "@syntor-isp/vault": "workspace:*",
     "amqplib": "^2.0.1"
   },
   "devDependencies": {
