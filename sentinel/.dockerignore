@@ -1,9 +1,0 @@
-# A dist embedada e regenerada pelo stage 'web'; nao copiar o placeholder local.
-internal/web/dist
-# deps do front sao instaladas no build
-web/node_modules
-web/dist
-# artefatos Go locais
-sentinel
-*.exe
-.git
