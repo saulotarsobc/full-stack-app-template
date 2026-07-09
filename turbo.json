@@ -1,6 +1,6 @@
 {
-  "$schema": "https://turborepo.dev/schema.json",
-  "ui": "stream",
+  "$schema": "https://v2-10-4.turborepo.dev/schema.json",
+  "ui": "tui",
   "tasks": {
     "start": {
       "dependsOn": ["^start"],
