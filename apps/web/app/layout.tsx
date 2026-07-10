@@ -9,7 +9,7 @@ import "@mantine/dropzone/styles.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Syntor ISP",
+  title: "Full Stack App Template",
 };
 
 export default function RootLayout({ children }: { children: any }) {

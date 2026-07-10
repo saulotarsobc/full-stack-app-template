@@ -1,11 +1,11 @@
 {
-  "name": "@syntor/isp-web",
+  "name": "@fullstack-app/web",
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3001",
+    "dev": "next dev -p 4001",
     "build": "next build",
-    "start": "next start -p 3001"
+    "start": "next start -p 4001"
   },
   "dependencies": {
     "@mantine/code-highlight": "^9.4.1",
@@ -16,8 +16,7 @@
     "@mantine/hooks": "^9.4.1",
     "@mantine/modals": "^9.4.1",
     "@mantine/notifications": "^9.4.1",
-    "@syntor-isp/api-client": "workspace:*",
-    "@syntor-isp/common": "workspace:*",
+    "@fullstack-app/api-client": "workspace:*",
     "dayjs": "^1.11.21",
     "next": "^16.2.10",
     "react": "^19.2.7",
