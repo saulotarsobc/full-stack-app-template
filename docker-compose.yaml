@@ -11,9 +11,9 @@ services:
     ports:
       - "3306:3306"
     volumes:
-      - isp-workers-database-data:/var/lib/mysql
+      - fullstack-app-database-data:/var/lib/mysql
     networks:
-      - isp-workers-network
+      - fullstack-app-network
     command:
       [
         "--default-authentication-plugin=mysql_native_password",
@@ -38,92 +38,12 @@ services:
           cpus: "2"
           memory: 2G
 
-  rabbitmq:
-    image: rabbitmq:3-management
-    restart: unless-stopped
-    hostname: rabbitmq
-    environment:
-      RABBITMQ_NODENAME: rabbit@rabbitmq
-      RABBITMQ_DEFAULT_USER: dev
-      RABBITMQ_DEFAULT_PASS: dev
-    healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 20s
-    volumes:
-      - isp-workers-rabbitmq-data:/var/lib/rabbitmq
-    networks:
-      - isp-workers-network
-    ports:
-      - "5672:5672"
-      - "15672:15672"
-    deploy:
-      resources:
-        limits:
-          cpus: "2"
-          memory: 2G
-
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-    restart: unless-stopped
-    depends_on:
-      database:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
-    environment:
-      PORT: 3000
-      RABBITMQ_URL: amqp://dev:dev@rabbitmq:5672
-      DB_HOST: database
-      DB_PORT: 3306
-      DB_USER: dev
-      DB_PASSWORD: dev
-      DB_DATABASE: dev
-      TZ: America/Sao_Paulo
-    ports:
-      - "3000:3000"
-    networks:
-      - isp-workers-network
-    deploy:
-      # replicas: 1
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 256M
-
-  web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-      args:
-        NEXT_PUBLIC_API_URL: http://localhost:3000
-    restart: unless-stopped
-    depends_on:
-      - api
-    ports:
-      - "3001:3001"
-    networks:
-      - isp-workers-network
-    deploy:
-      # replicas: 1
-      resources:
-        limits:
-          cpus: "2"
-          memory: 2G
-
 networks:
-  isp-workers-network:
-    name: isp-workers-network
+  fullstack-app-network:
+    name: fullstack-app-network
     driver: bridge
 
 volumes:
-  isp-workers-rabbitmq-data:
-    name: isp-workers-rabbitmq-data
-    driver: local
-  isp-workers-database-data:
-    name: isp-workers-database-data
+  fullstack-app-database-data:
+    name: fullstack-app-database-data
     driver: local
