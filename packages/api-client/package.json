@@ -1,5 +1,5 @@
 {
-  "name": "@syntor-isp/api-client",
+  "name": "@fullstack-app/api-client",
   "version": "0.0.1",
   "scripts": {
     "build": "tsc"

@@ -1,0 +1,42 @@
+{
+  "name": "@fullstack-app/database",
+  "version": "1.0.0",
+  "description": "Schema Prisma, Prisma Client gerado e migrations TypeORM (fonte de verdade do banco).",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "scripts": {
+    "build": "prisma generate && tsc",
+    "prisma:generate": "prisma generate",
+    "prisma:pull": "prisma db pull",
+    "typeorm": "typeorm-ts-node-commonjs",
+    "migrate": "ts-node ./scripts/migrate.ts",
+    "migrate:up": "typeorm-ts-node-commonjs migration:run -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate",
+    "migrate:down": "typeorm-ts-node-commonjs migration:revert -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate"
+  },
+  "dependencies": {
+    "@prisma/adapter-mariadb": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "dotenv": "^17.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/readline-sync": "^1.4.8",
+    "mysql2": "^3.22.6",
+    "prisma": "^7.8.0",
+    "readline-sync": "^1.4.10",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.0",
+    "typeorm": "^1.0.0",
+    "typescript": "^5.9.3"
+  }
+}
