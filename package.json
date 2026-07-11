@@ -9,7 +9,7 @@
     "format": "turbo run format",
     "build": "turbo run build",
     "build:api-client": "pnpm run orval && pnpm --filter @fullstack-app/api-client build",
-    "clear": "rimraf .turbo && rimraf dist && rimraf apps/api/dist && rimraf apps/api/.turbo && rimraf apps/web/.next && rimraf apps/web/.turbo && rimraf packages/api-client/dist && rimraf packages/api-client/.turbo",
+    "clear": "rimraf .turbo && rimraf dist && rimraf apps/api/dist && rimraf apps/api/.turbo && rimraf apps/web/.next && rimraf apps/web/.turbo && rimraf packages/api-client/dist && rimraf packages/api-client/.turbo && rimraf packages/database/dist && rimraf packages/database/.turbo",
     "build:clear": "npm run clear && pnpm run build",
     "lint": "turbo run lint",
     "format:check": "prettier --check .",

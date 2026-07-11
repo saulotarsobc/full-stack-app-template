@@ -1,5 +1,8 @@
-# compiled output
+# build output
 /dist
+*.tsbuildinfo
+
+# deps
 /node_modules
 
 # Prisma Client é gerado dentro de node_modules (@prisma/client) pelo `prisma generate`
