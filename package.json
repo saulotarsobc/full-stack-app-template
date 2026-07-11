@@ -11,7 +11,6 @@
     "build:api-client": "pnpm --filter @fullstack-app/api generate-openapi && pnpm --filter @fullstack-app/api-client orval && pnpm --filter @fullstack-app/api-client build",
     "build:database": "pnpm --filter @fullstack-app/database build",
     "format": "turbo run format",
-    "clear": "rimraf .turbo && rimraf dist && rimraf apps/api/dist && rimraf apps/api/.turbo && rimraf apps/web/.next && rimraf apps/web/.turbo && rimraf packages/api-client/dist && rimraf packages/api-client/.turbo && rimraf packages/database/dist && rimraf packages/database/.turbo",
     "lint": "turbo run lint",
     "check-types": "turbo run check-types"
   },
