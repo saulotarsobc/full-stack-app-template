@@ -12,8 +12,7 @@
     "format": "prettier --write \"src/**/*.ts\"",
     "nest:start": "nest start",
     "debug": "nest start --debug --watch",
-    "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix",
-    "generate-openapi": "npx ts-node -r tsconfig-paths/register scripts/generate-openapi.ts"
+    "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix"
   },
   "dependencies": {
     "@fullstack-app/database": "workspace:*",

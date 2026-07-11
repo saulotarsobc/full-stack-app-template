@@ -26,7 +26,7 @@
     }
   },
   "info": {
-    "title": "Scalar NestJS API",
+    "title": "NestJS API",
     "description": "Projeto de exemplo utilizando NestJS com Scalar para documentação.",
     "version": "0.0.1",
     "contact": {

@@ -3,7 +3,8 @@
   "version": "0.0.1",
   "scripts": {
     "orval": "orval",
-    "build": "tsc"
+    "generate-openapi": "npx ts-node -r tsconfig-paths/register scripts/generate-openapi.ts",
+    "build": "pnpm generate-openapi && pnpm orval && tsc"
   },
   "exports": {
     ".": {
@@ -15,7 +16,11 @@
     "axios": "^1.18.1"
   },
   "devDependencies": {
+    "@nestjs/core": "^11.1.28",
+    "@nestjs/swagger": "^11.4.5",
     "orval": "^8.20.0",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
     "typescript": "^5.9.3"
   }
 }
