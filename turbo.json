@@ -1,6 +1,6 @@
 {
   "$schema": "https://v2-10-4.turborepo.dev/schema.json",
-  "ui": "tui",
+  "ui": "stream",
   "tasks": {
     "start": {
       "dependsOn": ["^start"],
@@ -25,10 +25,6 @@
       "cache": false
     },
     "lint": {
-      "cache": false
-    },
-    "orval": {
-      "dependsOn": ["^orval"],
       "cache": false
     }
   }

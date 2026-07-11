@@ -1,6 +1,6 @@
 import { Controller, Get } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { AppService } from "./app.service";
+import { AppService, AppStatusResponseDto } from "./app.service";
 import { AppSwagger } from "./app.swagger";
 
 @ApiTags(AppSwagger.tag)
@@ -10,7 +10,7 @@ export class AppController {
 
   @AppSwagger.status()
   @Get("status")
-  status() {
+  status(): AppStatusResponseDto {
     return this.appService.status();
   }
 }
