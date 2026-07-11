@@ -5,10 +5,18 @@ import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios";
  * (browser/Next usa `NEXT_PUBLIC_API_URL`, runtime Node usa `API_URL`),
  * caindo para localhost em dev. Pode ser sobrescrita em runtime com
  * `configureApiClient`.
+ *
+ * IMPORTANTE: `process.env.NEXT_PUBLIC_API_URL` precisa aparecer como
+ * expressão literal (sem alias) para que o Next faça o inline do valor no
+ * bundle do browser. O fallback `API_URL` só existe em runtime Node.
  */
 function resolveDefaultBaseURL(): string {
-  const env = typeof process !== "undefined" && process.env ? process.env : undefined;
-  return env?.NEXT_PUBLIC_API_URL ?? env?.API_URL ?? "http://localhost:3000";
+  const publicUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (publicUrl) return publicUrl;
+
+  if (typeof process !== "undefined" && process.env?.API_URL) return process.env.API_URL;
+
+  return "http://localhost:3000";
 }
 
 /**

@@ -1,18 +1,18 @@
 import { Logger, ValidationPipe } from "@nestjs/common";
-import { NestFactory } from "@nestjs/core";
 import { ConfigService } from "@nestjs/config";
+import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { AppModule } from "./app.module";
 
 const logger = new Logger("ApiBootstrap");
+const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // CORS — permite o front (ex.: http://localhost:3001) consumir a API e o WebSocket.
-  // Ajuste `origin` para os domínios reais em produção.
+  // CORS — permite o front consumir a API (mesmo domínio ou não)
   app.enableCors({
-    origin: true,
+    origin: CORS_ORIGIN.split(",").map((origin) => origin.trim()),
     credentials: true,
   });
 
