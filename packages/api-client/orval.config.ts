@@ -6,7 +6,7 @@ const config: Config = {
       target: "./openapi.json",
     },
     output: {
-      target: "../../packages/api-client/src/generated/client.ts",
+      target: "./src/generated/client.ts",
       clean: false,
       client: "axios-functions",
       override: {
@@ -14,7 +14,7 @@ const config: Config = {
         enumGenerationType: "union",
         mutator: {
           name: "axiosMutator",
-          path: "../../packages/api-client/src/axios.mutator.ts",
+          path: "./src/axios.mutator.ts",
         },
       },
       mode: "split",

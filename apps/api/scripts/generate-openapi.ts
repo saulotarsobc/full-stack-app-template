@@ -22,7 +22,7 @@ async function generateOpenApi() {
 
   const document = SwaggerModule.createDocument(app, config);
 
-  writeFileSync("./openapi.json", JSON.stringify(document, null, 2));
+  writeFileSync("../../packages/api-client/openapi.json", JSON.stringify(document, null, 2));
   console.log("openapi.json generated");
 
   await app.close();

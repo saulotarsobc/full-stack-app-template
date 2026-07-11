@@ -2,6 +2,7 @@
   "name": "@fullstack-app/api-client",
   "version": "0.0.1",
   "scripts": {
+    "orval": "orval",
     "build": "tsc"
   },
   "exports": {
@@ -12,5 +13,9 @@
   },
   "dependencies": {
     "axios": "^1.18.1"
+  },
+  "devDependencies": {
+    "orval": "^8.20.0",
+    "typescript": "^5.9.3"
   }
 }

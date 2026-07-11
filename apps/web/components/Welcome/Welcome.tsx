@@ -1,7 +1,21 @@
-import { Anchor, Text, Title } from "@mantine/core";
+"use client";
+
+import { useEffect, useState } from "react";
+import { Anchor, Badge, Group, Loader, Text, Title } from "@mantine/core";
+import { appControllerStatus, type AppStatusResponseDto } from "@fullstack-app/api-client";
 import classes from "./Welcome.module.css";
 
 export function Welcome() {
+  const [status, setStatus] = useState<AppStatusResponseDto | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Exemplo de uso do pacote @fullstack-app/api-client: chama GET /app/status.
+  useEffect(() => {
+    appControllerStatus()
+      .then(setStatus)
+      .catch((err: unknown) => setError(err instanceof Error ? err.message : "Erro ao consultar a API"));
+  }, []);
+
   return (
     <>
       <Title className={classes.title} ta="center" mt={100}>
@@ -18,6 +32,22 @@ export function Welcome() {
         </Anchor>
         . To get started edit page.tsx file.
       </Text>
+      <Group justify="center" mt="xl" gap="xs">
+        <Text size="sm" c="dimmed">
+          API status:
+        </Text>
+        {error ? (
+          <Badge color="red" variant="light">
+            {error}
+          </Badge>
+        ) : status ? (
+          <Badge color="green" variant="light">
+            {status.status}
+          </Badge>
+        ) : (
+          <Loader size="xs" />
+        )}
+      </Group>
     </>
   );
 }
