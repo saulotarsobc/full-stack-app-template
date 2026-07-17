@@ -4,12 +4,7 @@ import { JwtService, JwtSignOptions } from "@nestjs/jwt";
 import * as argon2 from "argon2";
 import { randomUUID } from "node:crypto";
 import { PrismaService } from "../prisma/prisma.service";
-import {
-  AccessTokenPayload,
-  parseDurationToSeconds,
-  RefreshTokenPayload,
-  TOKEN_TYPE,
-} from "./auth.constants";
+import { AccessTokenPayload, parseDurationToSeconds, RefreshTokenPayload, TOKEN_TYPE } from "./auth.constants";
 import { AuthLoginDto } from "./dtos/auth-login.dto";
 import { AuthLogoutResponseDto } from "./dtos/auth-logout.response.dto";
 import { AuthMeResponseDto } from "./dtos/auth-me.response.dto";

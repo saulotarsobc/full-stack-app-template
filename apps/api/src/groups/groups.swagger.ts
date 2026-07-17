@@ -29,7 +29,10 @@ export class GroupsSwagger {
 
   static update() {
     return applyDecorators(
-      ApiOperation({ summary: "Atualizar grupo", description: "Atualiza nome/descrição do grupo (requer update.groups)" }),
+      ApiOperation({
+        summary: "Atualizar grupo",
+        description: "Atualiza nome/descrição do grupo (requer update.groups)",
+      }),
       ApiOkResponse({ description: "Grupo atualizado", type: GroupResponseDto }),
       ApiNotFoundResponse({ description: "Grupo não encontrado" }),
     );
