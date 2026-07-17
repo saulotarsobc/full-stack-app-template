@@ -15,35 +15,35 @@ export class GroupsController {
   constructor(private readonly groupsService: GroupsService) {}
 
   @Post()
-  @Auth(PERMISSION_KEY.POST_GROUPS)
+  @Auth(PERMISSION_KEY.GROUPS_POST)
   @GroupsSwagger.create()
   create(@Body() dto: CreateGroupDto): Promise<GroupResponseDto> {
     return this.groupsService.create(dto);
   }
 
   @Get()
-  @Auth(PERMISSION_KEY.GET_GROUPS)
+  @Auth(PERMISSION_KEY.GROUPS_GET)
   @GroupsSwagger.findAll()
   findAll(): Promise<GroupResponseDto[]> {
     return this.groupsService.findAll();
   }
 
   @Get(":id")
-  @Auth(PERMISSION_KEY.GET_GROUPS)
+  @Auth(PERMISSION_KEY.GROUPS_GET)
   @GroupsSwagger.findOne()
   findOne(@Param("id", ParseIntPipe) id: number): Promise<GroupResponseDto> {
     return this.groupsService.findOne(id);
   }
 
   @Patch(":id")
-  @Auth(PERMISSION_KEY.UPDATE_GROUPS)
+  @Auth(PERMISSION_KEY.GROUPS_UPDATE)
   @GroupsSwagger.update()
   update(@Param("id", ParseIntPipe) id: number, @Body() dto: UpdateGroupDto): Promise<GroupResponseDto> {
     return this.groupsService.update(id, dto);
   }
 
   @Put(":id/permissions")
-  @Auth(PERMISSION_KEY.UPDATE_GROUPS)
+  @Auth(PERMISSION_KEY.GROUPS_UPDATE)
   @GroupsSwagger.setPermissions()
   setPermissions(
     @Param("id", ParseIntPipe) id: number,
@@ -53,7 +53,7 @@ export class GroupsController {
   }
 
   @Delete(":id")
-  @Auth(PERMISSION_KEY.DELETE_GROUPS)
+  @Auth(PERMISSION_KEY.GROUPS_DELETE)
   @GroupsSwagger.remove()
   remove(@Param("id", ParseIntPipe) id: number): Promise<GroupResponseDto> {
     return this.groupsService.remove(id);

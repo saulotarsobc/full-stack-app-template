@@ -14,35 +14,35 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  @Auth(PERMISSION_KEY.POST_USERS)
+  @Auth(PERMISSION_KEY.USERS_POST)
   @UsersSwagger.create()
   create(@Body() dto: CreateUserDto): Promise<UserResponseDto> {
     return this.usersService.create(dto);
   }
 
   @Get()
-  @Auth(PERMISSION_KEY.GET_USERS)
+  @Auth(PERMISSION_KEY.USERS_GET)
   @UsersSwagger.findAll()
   findAll(): Promise<UserResponseDto[]> {
     return this.usersService.findAll();
   }
 
   @Get(":id")
-  @Auth(PERMISSION_KEY.GET_USERS)
+  @Auth(PERMISSION_KEY.USERS_GET)
   @UsersSwagger.findOne()
   findOne(@Param("id", ParseIntPipe) id: number): Promise<UserResponseDto> {
     return this.usersService.findOne(id);
   }
 
   @Patch(":id")
-  @Auth(PERMISSION_KEY.UPDATE_USERS)
+  @Auth(PERMISSION_KEY.USERS_UPDATE)
   @UsersSwagger.update()
   update(@Param("id", ParseIntPipe) id: number, @Body() dto: UpdateUserDto): Promise<UserResponseDto> {
     return this.usersService.update(id, dto);
   }
 
   @Delete(":id")
-  @Auth(PERMISSION_KEY.DELETE_USERS)
+  @Auth(PERMISSION_KEY.USERS_DELETE)
   @UsersSwagger.remove()
   remove(@Param("id", ParseIntPipe) id: number): Promise<UserResponseDto> {
     return this.usersService.remove(id);

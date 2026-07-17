@@ -1,15 +1,15 @@
 export enum PERMISSION_KEY {
-  // USERS/users
-  GET_USERS = "get.users",
-  POST_USERS = "post.users",
-  UPDATE_USERS = "update.users",
-  DELETE_USERS = "delete.users",
+  // USERS
+  USERS_GET = "users.get",
+  USERS_POST = "users.post",
+  USERS_UPDATE = "users.update",
+  USERS_DELETE = "users.delete",
 
-  // GROUPS/groups
-  GET_GROUPS = "get.groups",
-  POST_GROUPS = "post.groups",
-  UPDATE_GROUPS = "update.groups",
-  DELETE_GROUPS = "delete.groups",
+  // GROUPS
+  GROUPS_GET = "groups.get",
+  GROUPS_POST = "groups.post",
+  GROUPS_UPDATE = "groups.update",
+  GROUPS_DELETE = "groups.delete",
 }
 
 export const ALL_PERMISSION_KEYS: PERMISSION_KEY[] = Object.values(PERMISSION_KEY);

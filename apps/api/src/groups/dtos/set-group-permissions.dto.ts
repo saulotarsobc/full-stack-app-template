@@ -7,7 +7,7 @@ export class SetGroupPermissionsDto {
     description: "Conjunto de chaves de permissão concedidas ao grupo (substitui as atuais)",
     enum: PERMISSION_KEY,
     isArray: true,
-    example: [PERMISSION_KEY.GET_USERS, PERMISSION_KEY.POST_USERS],
+    example: [PERMISSION_KEY.USERS_GET, PERMISSION_KEY.USERS_POST],
   })
   @IsArray()
   @ArrayUnique()

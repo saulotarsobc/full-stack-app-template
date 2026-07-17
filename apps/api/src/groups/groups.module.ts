@@ -7,5 +7,6 @@ import { GroupsService } from "./groups.service";
   imports: [AuthModule],
   controllers: [GroupsController],
   providers: [GroupsService],
+  exports: [],
 })
 export class GroupsModule {}

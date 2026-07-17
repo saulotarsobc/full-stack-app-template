@@ -30,7 +30,7 @@ export class AuthMeResponseDto {
     description: "Chaves de permissão efetivas do usuário",
     enum: PERMISSION_KEY,
     isArray: true,
-    example: [PERMISSION_KEY.GET_USERS],
+    example: [PERMISSION_KEY.USERS_GET],
   })
   permissions: string[];
 }
