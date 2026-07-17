@@ -5,6 +5,10 @@ import { resolve } from "node:path";
 import { AppModule } from "../../../apps/api/src/app.module";
 import { version } from "../package.json";
 
+// Boots AppModule only to build the OpenAPI document. Signal lifecycle providers
+// (root seeder, Redis) to stay inert so a live DB/Redis isn't required here.
+process.env.OPENAPI_GEN = "true";
+
 process.loadEnvFile(resolve(__dirname, "../../../apps/api/.env"));
 
 async function generateOpenApi() {
