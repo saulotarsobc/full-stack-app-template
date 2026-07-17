@@ -4,11 +4,12 @@ packages:
 allowBuilds:
   '@prisma/engines': true
   '@scarf/scarf': true
-  cpu-features: set this to true or false
+  argon2: true
+  cpu-features: false
   esbuild: true
   prisma: true
   sharp: true
-  ssh2: set this to true or false
+  ssh2: false
 minimumReleaseAgeExclude:
   - '@nestjs/cli@11.0.24'
   - '@eslint/eslintrc@3.3.6'
