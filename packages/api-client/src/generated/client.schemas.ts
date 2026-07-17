@@ -57,11 +57,8 @@ export interface CreateUserDto {
      * @minLength 6
      */
   password: string;
-  /**
-     * Id do grupo do usuário
-     * @nullable
-     */
-  groupId?: number | null;
+  /** Id do grupo do usuário */
+  groupId: number;
 }
 
 export interface UserResponseDto {
@@ -84,11 +81,8 @@ export interface UpdateUserDto {
      * @minLength 6
      */
   password?: string;
-  /**
-     * Id do grupo do usuário (null para remover do grupo)
-     * @nullable
-     */
-  groupId?: number | null;
+  /** Id do grupo do usuário */
+  groupId?: number;
 }
 
 export interface CreateGroupDto {

@@ -860,13 +860,14 @@
           "groupId": {
             "type": "number",
             "description": "Id do grupo do usuário",
-            "nullable": true
+            "example": 1
           }
         },
         "required": [
           "name",
           "email",
-          "password"
+          "password",
+          "groupId"
         ]
       },
       "UserResponseDto": {
@@ -923,8 +924,7 @@
           },
           "groupId": {
             "type": "number",
-            "description": "Id do grupo do usuário (null para remover do grupo)",
-            "nullable": true
+            "description": "Id do grupo do usuário"
           }
         }
       },

@@ -2,7 +2,7 @@ import { MigrationInterface, QueryRunner, TableColumn, TableForeignKey } from "t
 
 export class AddGroupIdToUsers1784300475600 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.addColumn("users", new TableColumn({ name: "group_id", type: "int", isNullable: true }));
+    await queryRunner.addColumn("users", new TableColumn({ name: "group_id", type: "int", isNullable: false }));
 
     await queryRunner.createForeignKey(
       "users",
@@ -11,7 +11,6 @@ export class AddGroupIdToUsers1784300475600 implements MigrationInterface {
         columnNames: ["group_id"],
         referencedTableName: "groups",
         referencedColumnNames: ["id"],
-        onDelete: "SET NULL",
       }),
     );
   }

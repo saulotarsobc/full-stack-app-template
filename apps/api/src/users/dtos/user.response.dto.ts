@@ -10,8 +10,8 @@ export class UserResponseDto {
   @ApiProperty({ type: String, example: "jane@mail.com" })
   email: string;
 
-  @ApiProperty({ type: Number, nullable: true })
-  groupId: number | null;
+  @ApiProperty({ type: Number, nullable: false })
+  group_id: number;
 
   @ApiProperty({ type: String, format: "date-time" })
   createdAt: string;

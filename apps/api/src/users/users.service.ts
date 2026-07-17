@@ -17,7 +17,7 @@ type UserRow = {
   id: number;
   name: string;
   email: string;
-  group_id: number | null;
+  group_id: number;
   created_at: Date;
   updated_at: Date;
 };
@@ -33,7 +33,7 @@ export class UsersService {
   async create(dto: CreateUserDto): Promise<UserResponseDto> {
     this.assertNotRootEmail(dto.email);
     await this.assertEmailAvailable(dto.email);
-    await this.assertGroupExists(dto.groupId);
+    await this.assertGroupExists(dto.group_id);
 
     const password = await argon2.hash(dto.password);
     const user = await this.prisma.users.create({
@@ -41,7 +41,7 @@ export class UsersService {
         name: dto.name,
         email: dto.email,
         password,
-        group_id: dto.groupId ?? null,
+        group_id: dto.group_id,
       },
     });
 
@@ -71,8 +71,8 @@ export class UsersService {
         await this.assertEmailAvailable(dto.email);
       }
     }
-    if (dto.groupId !== undefined && dto.groupId !== null) {
-      await this.assertGroupExists(dto.groupId);
+    if (dto.group_id !== undefined) {
+      await this.assertGroupExists(dto.group_id);
     }
 
     const updated = await this.prisma.users.update({
@@ -81,7 +81,7 @@ export class UsersService {
         name: dto.name,
         email: dto.email,
         password: dto.password ? await argon2.hash(dto.password) : undefined,
-        group_id: dto.groupId === undefined ? undefined : dto.groupId,
+        group_id: dto.group_id,
       },
     });
 
@@ -121,13 +121,13 @@ export class UsersService {
     }
   }
 
-  private async assertGroupExists(groupId?: number | null): Promise<void> {
-    if (groupId === undefined || groupId === null) {
+  private async assertGroupExists(group_id?: number | null): Promise<void> {
+    if (group_id === undefined || group_id === null) {
       return;
     }
-    const group = await this.prisma.groups.findUnique({ where: { id: groupId } });
+    const group = await this.prisma.groups.findUnique({ where: { id: group_id } });
     if (!group) {
-      throw new BadRequestException(`Grupo ${groupId} não encontrado`);
+      throw new BadRequestException(`Grupo ${group_id} não encontrado`);
     }
   }
 
@@ -147,7 +147,7 @@ export class UsersService {
       id: user.id,
       name: user.name,
       email: user.email,
-      groupId: user.group_id,
+      group_id: user.group_id,
       createdAt: user.created_at.toISOString(),
       updatedAt: user.updated_at.toISOString(),
     };

@@ -18,13 +18,8 @@ export class UpdateUserDto {
   @MinLength(6)
   password?: string;
 
-  @ApiProperty({
-    description: "Id do grupo do usuário (null para remover do grupo)",
-    type: Number,
-    required: false,
-    nullable: true,
-  })
+  @ApiProperty({ description: "Id do grupo do usuário", type: Number, required: false })
   @IsOptional()
   @IsInt()
-  groupId?: number | null;
+  group_id?: number;
 }

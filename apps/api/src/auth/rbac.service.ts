@@ -61,9 +61,9 @@ export class RbacService {
   }
 
   /** Invalidate every member of a group (e.g. after the group's permissions change). */
-  async invalidateGroup(groupId: number): Promise<void> {
+  async invalidateGroup(group_id: number): Promise<void> {
     const members = await this.prisma.users.findMany({
-      where: { group_id: groupId },
+      where: { group_id },
       select: { id: true },
     });
     if (members.length === 0) {
@@ -72,7 +72,7 @@ export class RbacService {
     try {
       await this.redis.del(...members.map((m) => redisKeys.userPermissions(m.id)));
     } catch (err) {
-      this.logger.warn(`Failed to invalidate group ${groupId}: ${(err as Error).message}`);
+      this.logger.warn(`Failed to invalidate group ${group_id}: ${(err as Error).message}`);
     }
   }
 
