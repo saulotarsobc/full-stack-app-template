@@ -19,4 +19,29 @@ model users {
   password   String   @db.VarChar(255)
   created_at DateTime @default(now()) @db.Timestamp(0)
   updated_at DateTime @default(now()) @db.Timestamp(0)
+  group_id   Int?
+  groups     groups?  @relation(fields: [group_id], references: [id], onUpdate: Restrict, map: "FK_USER_GROUP")
+
+  @@index([group_id], map: "FK_USER_GROUP")
+}
+
+model groups {
+  id                 Int                  @id @default(autoincrement())
+  name               String               @unique(map: "UQ_GROUP_NAME") @db.VarChar(255)
+  description        String?              @db.VarChar(255)
+  is_system          Boolean              @default(false)
+  created_at         DateTime             @default(now()) @db.Timestamp(0)
+  updated_at         DateTime             @default(now()) @db.Timestamp(0)
+  groups_permissions groups_permissions[]
+  users              users[]
+}
+
+model groups_permissions {
+  id             Int      @id @default(autoincrement())
+  group_id       Int
+  permission_key String   @db.VarChar(255)
+  created_at     DateTime @default(now()) @db.Timestamp(0)
+  groups         groups   @relation(fields: [group_id], references: [id], onDelete: Cascade, onUpdate: Restrict, map: "FK_GROUP_PERMISSION_GROUP")
+
+  @@unique([group_id, permission_key], map: "UQ_GROUP_PERMISSION")
 }
