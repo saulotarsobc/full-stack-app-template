@@ -8,6 +8,7 @@ import type {
   CreateGroupDto,
   CreateUserDto,
   GroupResponseDto,
+  PermissionsResponseDto,
   SetGroupPermissionsDto,
   UpdateGroupDto,
   UpdateUserDto,
@@ -245,6 +246,19 @@ export const groupsControllerSetPermissions = (
       options);
     }
 
+/**
+ * Retorna as chaves de permissão que podem ser concedidas a um grupo (requer get.groups)
+ * @summary Listar permissões disponíveis
+ */
+export const permissionsControllerFindAll = (
+
+ options?: SecondParameter<typeof axiosMutator<PermissionsResponseDto>>,) => {
+      return axiosMutator<PermissionsResponseDto>(
+      {url: `/permissions`, method: 'GET'
+    },
+      options);
+    }
+
 export type AppControllerStatusResult = NonNullable<Awaited<ReturnType<typeof appControllerStatus>>>
 export type AuthControllerLoginResult = NonNullable<Awaited<ReturnType<typeof authControllerLogin>>>
 export type AuthControllerRefreshResult = NonNullable<Awaited<ReturnType<typeof authControllerRefresh>>>
@@ -261,3 +275,4 @@ export type GroupsControllerFindOneResult = NonNullable<Awaited<ReturnType<typeo
 export type GroupsControllerUpdateResult = NonNullable<Awaited<ReturnType<typeof groupsControllerUpdate>>>
 export type GroupsControllerRemoveResult = NonNullable<Awaited<ReturnType<typeof groupsControllerRemove>>>
 export type GroupsControllerSetPermissionsResult = NonNullable<Awaited<ReturnType<typeof groupsControllerSetPermissions>>>
+export type PermissionsControllerFindAllResult = NonNullable<Awaited<ReturnType<typeof permissionsControllerFindAll>>>

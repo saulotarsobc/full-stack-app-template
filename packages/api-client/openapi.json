@@ -665,6 +665,40 @@
           "Groups"
         ]
       }
+    },
+    "/permissions": {
+      "get": {
+        "description": "Retorna as chaves de permissão que podem ser concedidas a um grupo (requer get.groups)",
+        "operationId": "PermissionsController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Permissões disponíveis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionsResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido ou expirado"
+          },
+          "403": {
+            "description": "Permissões insuficientes"
+          }
+        },
+        "security": [
+          {
+            "JWT": []
+          }
+        ],
+        "summary": "Listar permissões disponíveis",
+        "tags": [
+          "Permissions"
+        ]
+      }
     }
   },
   "info": {
@@ -813,19 +847,19 @@
             "type": "array",
             "description": "Chaves de permissão efetivas do usuário",
             "example": [
-              "get.users"
+              "users.get"
             ],
             "items": {
               "type": "string",
               "enum": [
-                "get.users",
-                "post.users",
-                "update.users",
-                "delete.users",
-                "get.groups",
-                "post.groups",
-                "update.groups",
-                "delete.groups"
+                "users.get",
+                "users.post",
+                "users.update",
+                "users.delete",
+                "groups.get",
+                "groups.post",
+                "groups.update",
+                "groups.delete"
               ]
             }
           }
@@ -857,7 +891,7 @@
             "minLength": 6,
             "example": "s3cret!"
           },
-          "groupId": {
+          "group_id": {
             "type": "number",
             "description": "Id do grupo do usuário",
             "example": 1
@@ -867,7 +901,7 @@
           "name",
           "email",
           "password",
-          "groupId"
+          "group_id"
         ]
       },
       "UserResponseDto": {
@@ -884,9 +918,9 @@
             "type": "string",
             "example": "jane@mail.com"
           },
-          "groupId": {
+          "group_id": {
             "type": "number",
-            "nullable": true
+            "nullable": false
           },
           "createdAt": {
             "type": "string",
@@ -901,7 +935,7 @@
           "id",
           "name",
           "email",
-          "groupId",
+          "group_id",
           "createdAt",
           "updatedAt"
         ]
@@ -922,7 +956,7 @@
             "description": "Nova senha do usuário",
             "minLength": 6
           },
-          "groupId": {
+          "group_id": {
             "type": "number",
             "description": "Id do grupo do usuário"
           }
@@ -970,14 +1004,14 @@
             "items": {
               "type": "string",
               "enum": [
-                "get.users",
-                "post.users",
-                "update.users",
-                "delete.users",
-                "get.groups",
-                "post.groups",
-                "update.groups",
-                "delete.groups"
+                "users.get",
+                "users.post",
+                "users.update",
+                "users.delete",
+                "groups.get",
+                "groups.post",
+                "groups.update",
+                "groups.delete"
               ]
             }
           },
@@ -1021,26 +1055,55 @@
             "type": "array",
             "description": "Conjunto de chaves de permissão concedidas ao grupo (substitui as atuais)",
             "example": [
-              "get.users",
-              "post.users"
+              "users.get",
+              "users.post"
             ],
             "items": {
               "type": "string",
               "enum": [
-                "get.users",
-                "post.users",
-                "update.users",
-                "delete.users",
-                "get.groups",
-                "post.groups",
-                "update.groups",
-                "delete.groups"
+                "users.get",
+                "users.post",
+                "users.update",
+                "users.delete",
+                "groups.get",
+                "groups.post",
+                "groups.update",
+                "groups.delete"
               ]
             }
           }
         },
         "required": [
           "permissionKeys"
+        ]
+      },
+      "PermissionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "permissions": {
+            "type": "array",
+            "description": "Chaves de permissão disponíveis para conceder a um grupo",
+            "example": [
+              "users.get",
+              "users.post"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "users.get",
+                "users.post",
+                "users.update",
+                "users.delete",
+                "groups.get",
+                "groups.post",
+                "groups.update",
+                "groups.delete"
+              ]
+            }
+          }
+        },
+        "required": [
+          "permissions"
         ]
       }
     }

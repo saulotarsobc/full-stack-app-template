@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "scripts": {
     "orval": "orval",
-    "generate-openapi": "npx ts-node -r tsconfig-paths/register scripts/generate-openapi.ts",
+    "generate-openapi": "npx ts-node -r ./scripts/register-paths.js scripts/generate-openapi.ts",
     "build": "pnpm generate-openapi && pnpm orval && tsc"
   },
   "exports": {

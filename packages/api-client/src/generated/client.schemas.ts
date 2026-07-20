@@ -33,7 +33,7 @@ export interface AuthMeGroupDto {
   name: string;
 }
 
-export type AuthMeResponseDtoPermissionsItem = 'get.users' | 'post.users' | 'update.users' | 'delete.users' | 'get.groups' | 'post.groups' | 'update.groups' | 'delete.groups';
+export type AuthMeResponseDtoPermissionsItem = 'users.get' | 'users.post' | 'users.update' | 'users.delete' | 'groups.get' | 'groups.post' | 'groups.update' | 'groups.delete';
 export interface AuthMeResponseDto {
   id: number;
   name: string;
@@ -58,15 +58,14 @@ export interface CreateUserDto {
      */
   password: string;
   /** Id do grupo do usuário */
-  groupId: number;
+  group_id: number;
 }
 
 export interface UserResponseDto {
   id: number;
   name: string;
   email: string;
-  /** @nullable */
-  groupId: number | null;
+  group_id: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -82,7 +81,7 @@ export interface UpdateUserDto {
      */
   password?: string;
   /** Id do grupo do usuário */
-  groupId?: number;
+  group_id?: number;
 }
 
 export interface CreateGroupDto {
@@ -95,7 +94,7 @@ export interface CreateGroupDto {
   description?: string | null;
 }
 
-export type GroupResponseDtoPermissionsItem = 'get.users' | 'post.users' | 'update.users' | 'delete.users' | 'get.groups' | 'post.groups' | 'update.groups' | 'delete.groups';
+export type GroupResponseDtoPermissionsItem = 'users.get' | 'users.post' | 'users.update' | 'users.delete' | 'groups.get' | 'groups.post' | 'groups.update' | 'groups.delete';
 export interface GroupResponseDto {
   id: number;
   name: string;
@@ -119,9 +118,15 @@ export interface UpdateGroupDto {
   description?: string | null;
 }
 
-export type SetGroupPermissionsDtoPermissionKeysItem = 'get.users' | 'post.users' | 'update.users' | 'delete.users' | 'get.groups' | 'post.groups' | 'update.groups' | 'delete.groups';
+export type SetGroupPermissionsDtoPermissionKeysItem = 'users.get' | 'users.post' | 'users.update' | 'users.delete' | 'groups.get' | 'groups.post' | 'groups.update' | 'groups.delete';
 export interface SetGroupPermissionsDto {
   /** Conjunto de chaves de permissão concedidas ao grupo (substitui as atuais) */
   permissionKeys: SetGroupPermissionsDtoPermissionKeysItem[];
+}
+
+export type PermissionsResponseDtoPermissionsItem = 'users.get' | 'users.post' | 'users.update' | 'users.delete' | 'groups.get' | 'groups.post' | 'groups.update' | 'groups.delete';
+export interface PermissionsResponseDto {
+  /** Chaves de permissão disponíveis para conceder a um grupo */
+  permissions: PermissionsResponseDtoPermissionsItem[];
 }
 
