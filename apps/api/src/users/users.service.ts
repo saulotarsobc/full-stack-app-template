@@ -1,3 +1,5 @@
+import { RbacService } from "@/auth/rbac.service";
+import { PrismaService } from "@/prisma/prisma.service";
 import {
   BadRequestException,
   ConflictException,
@@ -7,8 +9,6 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as argon2 from "argon2";
-import { RbacService } from "../auth/rbac.service";
-import { PrismaService } from "../prisma/prisma.service";
 import { CreateUserDto } from "./dtos/create-user.dto";
 import { UpdateUserDto } from "./dtos/update-user.dto";
 import { UserResponseDto } from "./dtos/user.response.dto";
@@ -30,18 +30,18 @@ export class UsersService {
     private readonly rbacService: RbacService,
   ) {}
 
-  async create(dto: CreateUserDto): Promise<UserResponseDto> {
-    this.assertNotRootEmail(dto.email);
-    await this.assertEmailAvailable(dto.email);
-    await this.assertGroupExists(dto.group_id);
+  async create(data: CreateUserDto): Promise<UserResponseDto> {
+    this.assertNotRootEmail(data.email);
+    await this.assertEmailAvailable(data.email);
+    await this.assertGroupExists(data.group_id);
 
-    const password = await argon2.hash(dto.password);
+    const password = await argon2.hash(data.password);
     const user = await this.prisma.users.create({
       data: {
-        name: dto.name,
-        email: dto.email,
+        name: data.name,
+        email: data.email,
         password,
-        group_id: dto.group_id,
+        group_id: data.group_id,
       },
     });
 
@@ -58,30 +58,30 @@ export class UsersService {
     return this.toResponse(user);
   }
 
-  async update(id: number, dto: UpdateUserDto): Promise<UserResponseDto> {
+  async update(id: number, data: UpdateUserDto): Promise<UserResponseDto> {
     const user = await this.getUserOrThrow(id);
 
     // The seeded root user must never be locked out via this endpoint.
     if (this.isRootEmail(user.email)) {
       throw new ForbiddenException("O usuário root não pode ser alterado");
     }
-    if (dto.email !== undefined) {
-      this.assertNotRootEmail(dto.email);
-      if (dto.email !== user.email) {
-        await this.assertEmailAvailable(dto.email);
+    if (data.email !== undefined) {
+      this.assertNotRootEmail(data.email);
+      if (data.email !== user.email) {
+        await this.assertEmailAvailable(data.email);
       }
     }
-    if (dto.group_id !== undefined) {
-      await this.assertGroupExists(dto.group_id);
+    if (data.group_id !== undefined) {
+      await this.assertGroupExists(data.group_id);
     }
 
     const updated = await this.prisma.users.update({
       where: { id },
       data: {
-        name: dto.name,
-        email: dto.email,
-        password: dto.password ? await argon2.hash(dto.password) : undefined,
-        group_id: dto.group_id,
+        name: data.name,
+        email: data.email,
+        password: data.password ? await argon2.hash(data.password) : undefined,
+        group_id: data.group_id,
       },
     });
 

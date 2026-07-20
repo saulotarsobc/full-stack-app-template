@@ -1,8 +1,8 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
+import type { AuthenticatedUser } from "./auth.constants";
 import { AuthService } from "./auth.service";
 import { AuthSwagger } from "./auth.swagger";
-import type { AuthenticatedUser } from "./auth.constants";
 import { Auth } from "./decorators/auth.decorator";
 import { CurrentUser } from "./decorators/current-user.decorator";
 import { AuthLoginDto } from "./dtos/auth-login.dto";

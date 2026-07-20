@@ -23,11 +23,11 @@ export class GroupsService {
     private readonly rbacService: RbacService,
   ) {}
 
-  async create(dto: CreateGroupDto): Promise<GroupResponseDto> {
-    await this.assertNameAvailable(dto.name);
+  async create(data: CreateGroupDto): Promise<GroupResponseDto> {
+    await this.assertNameAvailable(data.name);
 
     const group = await this.prisma.groups.create({
-      data: { name: dto.name, description: dto.description ?? null },
+      data: { name: data.name, description: data.description ?? null },
       include: { groups_permissions: true },
     });
 
@@ -47,33 +47,33 @@ export class GroupsService {
     return this.toResponse(group);
   }
 
-  async update(id: number, dto: UpdateGroupDto): Promise<GroupResponseDto> {
+  async update(id: number, data: UpdateGroupDto): Promise<GroupResponseDto> {
     const group = await this.getGroupOrThrow(id);
 
-    if (group.is_system && dto.name !== undefined && dto.name !== group.name) {
+    if (group.is_system && data.name !== undefined && data.name !== group.name) {
       throw new ForbiddenException("O grupo do sistema não pode ser renomeado");
     }
-    if (dto.name !== undefined && dto.name !== group.name) {
-      await this.assertNameAvailable(dto.name);
+    if (data.name !== undefined && data.name !== group.name) {
+      await this.assertNameAvailable(data.name);
     }
 
     const updated = await this.prisma.groups.update({
       where: { id },
-      data: { name: dto.name, description: dto.description },
+      data: { name: data.name, description: data.description },
       include: { groups_permissions: true },
     });
 
     return this.toResponse(updated);
   }
 
-  async setPermissions(id: number, dto: SetGroupPermissionsDto): Promise<GroupResponseDto> {
+  async setPermissions(id: number, data: SetGroupPermissionsDto): Promise<GroupResponseDto> {
     const group = await this.getGroupOrThrow(id);
 
     if (group.is_system) {
       throw new ForbiddenException("As permissões do grupo do sistema não podem ser alteradas");
     }
 
-    const keys = Array.from(new Set(dto.permissionKeys));
+    const keys = Array.from(new Set(data.permissionKeys));
 
     await this.prisma.$transaction([
       this.prisma.groups_permissions.deleteMany({ where: { group_id: id } }),

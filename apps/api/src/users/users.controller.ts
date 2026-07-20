@@ -16,8 +16,8 @@ export class UsersController {
   @Post()
   @Auth(PERMISSION_KEY.USERS_POST)
   @UsersSwagger.create()
-  create(@Body() dto: CreateUserDto): Promise<UserResponseDto> {
-    return this.usersService.create(dto);
+  create(@Body() data: CreateUserDto): Promise<UserResponseDto> {
+    return this.usersService.create(data);
   }
 
   @Get()
@@ -37,8 +37,8 @@ export class UsersController {
   @Patch(":id")
   @Auth(PERMISSION_KEY.USERS_UPDATE)
   @UsersSwagger.update()
-  update(@Param("id", ParseIntPipe) id: number, @Body() dto: UpdateUserDto): Promise<UserResponseDto> {
-    return this.usersService.update(id, dto);
+  update(@Param("id", ParseIntPipe) id: number, @Body() data: UpdateUserDto): Promise<UserResponseDto> {
+    return this.usersService.update(id, data);
   }
 
   @Delete(":id")

@@ -17,8 +17,8 @@ export class GroupsController {
   @Post()
   @Auth(PERMISSION_KEY.GROUPS_POST)
   @GroupsSwagger.create()
-  create(@Body() dto: CreateGroupDto): Promise<GroupResponseDto> {
-    return this.groupsService.create(dto);
+  create(@Body() data: CreateGroupDto): Promise<GroupResponseDto> {
+    return this.groupsService.create(data);
   }
 
   @Get()
@@ -38,8 +38,8 @@ export class GroupsController {
   @Patch(":id")
   @Auth(PERMISSION_KEY.GROUPS_UPDATE)
   @GroupsSwagger.update()
-  update(@Param("id", ParseIntPipe) id: number, @Body() dto: UpdateGroupDto): Promise<GroupResponseDto> {
-    return this.groupsService.update(id, dto);
+  update(@Param("id", ParseIntPipe) id: number, @Body() data: UpdateGroupDto): Promise<GroupResponseDto> {
+    return this.groupsService.update(id, data);
   }
 
   @Put(":id/permissions")
@@ -47,9 +47,9 @@ export class GroupsController {
   @GroupsSwagger.setPermissions()
   setPermissions(
     @Param("id", ParseIntPipe) id: number,
-    @Body() dto: SetGroupPermissionsDto,
+    @Body() data: SetGroupPermissionsDto,
   ): Promise<GroupResponseDto> {
-    return this.groupsService.setPermissions(id, dto);
+    return this.groupsService.setPermissions(id, data);
   }
 
   @Delete(":id")

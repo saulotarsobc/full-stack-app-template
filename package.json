@@ -8,7 +8,7 @@
     "build": "turbo run build",
     "build:api": "turbo run build --filter=@fullstack-app/api",
     "build:web": "turbo run build --filter=@fullstack-app/web",
-    "build:api-client": "pnpm --filter @fullstack-app/api generate-openapi && pnpm --filter @fullstack-app/api-client orval && pnpm --filter @fullstack-app/api-client build",
+    "build:api-client": "pnpm --filter @fullstack-app/api-client build",
     "build:database": "pnpm --filter @fullstack-app/database build",
     "format": "turbo run format",
     "lint": "turbo run lint",

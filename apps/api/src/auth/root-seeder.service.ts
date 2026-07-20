@@ -1,8 +1,8 @@
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as argon2 from "argon2";
-import { ALL_PERMISSION_KEYS } from "../shared/enums/permission-key.enum";
 import { PrismaService } from "../prisma/prisma.service";
+import { ALL_PERMISSION_KEYS } from "../shared/enums/permission-key.enum";
 import { RbacService } from "./rbac.service";
 
 export const ROOT_GROUP_NAME = "root";
@@ -23,7 +23,7 @@ export class RootSeederService implements OnApplicationBootstrap {
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
-    if (process.env.OPENAPI_GEN === "true") {
+    if (process.env.ROOT_ENABLE != "true") {
       return;
     }
 
