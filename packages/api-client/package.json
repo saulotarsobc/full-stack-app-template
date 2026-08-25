@@ -13,12 +13,12 @@
     }
   },
   "dependencies": {
-    "axios": "^1.18.1"
+    "axios": "^1.19.0"
   },
   "devDependencies": {
-    "@nestjs/core": "^11.1.28",
-    "@nestjs/swagger": "^11.4.5",
-    "orval": "^8.20.0",
+    "@nestjs/core": "^11.2.2",
+    "@nestjs/swagger": "^11.4.7",
+    "orval": "^8.26.0",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.9.3"
