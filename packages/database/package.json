@@ -29,13 +29,13 @@
     "dotenv": "^17.4.2"
   },
   "devDependencies": {
-    "@types/node": "^26.5.1",
+    "@types/node": "^26.6.2",
     "@types/readline-sync": "^1.4.8",
     "mysql2": "^3.24.4",
     "prisma": "^7.10.0",
     "readline-sync": "^1.4.10",
     "ts-node": "^10.9.2",
-    "tsx": "^4.23.13",
+    "tsx": "^4.23.15",
     "typeorm": "^1.1.1",
     "typescript": "^5.9.3"
   }
