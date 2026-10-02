@@ -29,9 +29,9 @@
     "dotenv": "^17.4.2"
   },
   "devDependencies": {
-    "@types/node": "^26.6.2",
+    "@types/node": "^26.6.4",
     "@types/readline-sync": "^1.4.8",
-    "mysql2": "^3.24.4",
+    "mysql2": "^3.24.5",
     "prisma": "^7.10.0",
     "readline-sync": "^1.4.10",
     "ts-node": "^10.9.2",
