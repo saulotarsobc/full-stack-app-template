@@ -56,3 +56,12 @@ minimumReleaseAgeExclude:
   - '@turbo/windows-64@2.11.7'
   - '@turbo/windows-arm64@2.11.7'
   - turbo@2.11.7
+  - '@mantine/code-highlight@9.7.1'
+  - '@mantine/core@9.7.1'
+  - '@mantine/dates@9.7.1'
+  - '@mantine/dropzone@9.7.1'
+  - '@mantine/form@9.7.1'
+  - '@mantine/hooks@9.7.1'
+  - '@mantine/modals@9.7.1'
+  - '@mantine/notifications@9.7.1'
+  - '@mantine/store@9.7.1'
