@@ -8,60 +8,17 @@ allowBuilds:
   esbuild: true
   prisma: true
 minimumReleaseAgeExclude:
-  - '@types/node@26.3.0 || 26.6.4'
-  - '@typescript-eslint/eslint-plugin@8.68.0 || 8.70.1'
-  - '@typescript-eslint/parser@8.68.0 || 8.70.1'
-  - '@typescript-eslint/project-service@8.68.0 || 8.70.1'
-  - '@typescript-eslint/scope-manager@8.68.0 || 8.70.1'
-  - '@typescript-eslint/tsconfig-utils@8.68.0 || 8.70.1'
-  - '@typescript-eslint/type-utils@8.68.0 || 8.70.1'
-  - '@typescript-eslint/types@8.68.0 || 8.70.1'
-  - '@typescript-eslint/typescript-estree@8.68.0 || 8.70.1'
-  - '@typescript-eslint/utils@8.68.0 || 8.70.1'
-  - '@typescript-eslint/visitor-keys@8.68.0 || 8.70.1'
-  - eslint@10.9.1
-  - mysql2@3.24.2 || 3.24.4
-  - typescript-eslint@8.68.0 || 8.70.1
-  - '@nestjs/cli@12.0.1'
-  - '@nestjs/common@12.0.2'
-  - '@nestjs/core@12.0.2'
-  - '@nestjs/jwt@12.0.2'
-  - '@nestjs/microservices@12.0.2'
-  - '@nestjs/platform-express@12.0.2'
-  - '@nestjs/schematics@12.0.2'
-  - '@scalar/client-side-rendering@0.4.3 || 0.4.8'
-  - '@scalar/helpers@0.13.0'
-  - '@scalar/nestjs-api-reference@1.2.21 || 1.2.26'
-  - '@scalar/schemas@0.11.0 || 0.12.3'
-  - '@scalar/types@0.21.0 || 0.22.4'
-  - '@scalar/validation@0.6.4 || 0.6.6'
-  - '@orval/angular@8.36.0'
-  - '@orval/axios@8.36.0'
-  - '@orval/core@8.36.0'
-  - '@orval/effect@8.36.0'
-  - '@orval/fetch@8.36.0'
-  - '@orval/hono@8.36.0'
-  - '@orval/mcp@8.36.0'
-  - '@orval/mock@8.36.0'
-  - '@orval/pinia-colada@8.36.0'
-  - '@orval/query@8.36.0'
-  - '@orval/solid-start@8.36.0'
-  - '@orval/swr@8.36.0'
-  - '@orval/zod@8.36.0'
-  - orval@8.36.0
-  - '@turbo/darwin-64@2.11.7'
-  - '@turbo/darwin-arm64@2.11.7'
-  - '@turbo/linux-64@2.11.7'
-  - '@turbo/linux-arm64@2.11.7'
-  - '@turbo/windows-64@2.11.7'
-  - '@turbo/windows-arm64@2.11.7'
-  - turbo@2.11.7
-  - '@mantine/code-highlight@9.7.1'
-  - '@mantine/core@9.7.1'
-  - '@mantine/dates@9.7.1'
-  - '@mantine/dropzone@9.7.1'
-  - '@mantine/form@9.7.1'
-  - '@mantine/hooks@9.7.1'
-  - '@mantine/modals@9.7.1'
-  - '@mantine/notifications@9.7.1'
-  - '@mantine/store@9.7.1'
+  - "@orval/angular@8.44.0"
+  - "@orval/axios@8.44.0"
+  - "@orval/core@8.44.0"
+  - "@orval/effect@8.44.0"
+  - "@orval/fetch@8.44.0"
+  - "@orval/hono@8.44.0"
+  - "@orval/mcp@8.44.0"
+  - "@orval/mock@8.44.0"
+  - "@orval/pinia-colada@8.44.0"
+  - "@orval/query@8.44.0"
+  - "@orval/solid-start@8.44.0"
+  - "@orval/swr@8.44.0"
+  - "@orval/zod@8.44.0"
+  - orval@8.44.0

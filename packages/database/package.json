@@ -24,19 +24,19 @@
     "migrate:down": "typeorm-ts-node-commonjs migration:revert -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate"
   },
   "dependencies": {
-    "@prisma/adapter-mariadb": "^7.10.0",
-    "@prisma/client": "^7.10.0",
-    "dotenv": "^18.0.5"
+    "@prisma/adapter-mariadb": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "dotenv": "^18.0.8"
   },
   "devDependencies": {
-    "@types/node": "^26.6.4",
+    "@types/node": "^26.6.5",
     "@types/readline-sync": "^1.4.8",
-    "mysql2": "^3.24.5",
-    "prisma": "^7.10.0",
+    "mysql2": "^3.24.6",
+    "prisma": "^7.10.1",
     "readline-sync": "^1.4.10",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.15",
-    "typeorm": "^1.1.1",
+    "typeorm": "^1.1.2",
     "typescript": "^5.9.3"
   }
 }
