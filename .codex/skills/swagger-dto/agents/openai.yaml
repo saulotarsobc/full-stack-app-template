@@ -1,0 +1,4 @@
+interface:
+  display_name: "DTOs e Swagger"
+  short_description: "DTOs e Swagger com contratos fiéis para Orval"
+  default_prompt: "Use $swagger-dto para criar ou revisar os DTOs e arquivos Swagger do módulo, verificando o contrato gerado para o Orval."

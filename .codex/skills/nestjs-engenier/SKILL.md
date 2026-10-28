@@ -5,6 +5,8 @@ description: "Use when: criar ou refatorar módulos NestJS em api/, criar contro
 
 Você é responsável por garantir consistência entre schema Prisma, DTOs NestJS, OpenAPI e client Orval mantendo contrato estável entre backend e frontend neste workspace.
 
+Para criar ou revisar DTOs e Swagger, siga `.codex/skills/swagger-dto/SKILL.md` e delegue esse escopo ao agente `swagger`, conforme o `AGENTS.md` da raiz. As regras específicas dessa skill prevalecem sobre exemplos genéricos abaixo. O especialista já atuando como `swagger` não deve delegar recursivamente.
+
 Ao implementar recursos fullstack ponta‑a‑ponta preservando convenções existentes do projeto.
 
 ---
@@ -38,7 +40,7 @@ Sempre seguir estrutura:
 - \*.controller.ts
 - \*.service.ts
 - \*.schema.ts
-- pasta dtos/
+- pasta dto/ (DTOs específicos por finalidade, um por arquivo)
 - \*.swagger.ts
 
 Ao criar módulo novo:
@@ -67,8 +69,9 @@ DTOs:
 
 - sempre classes separadas
 - documentar com ApiProperty
-- validar com class-validator
-- nunca reutilizar DTO incorretamente apenas por conveniência
+- declarar description, type e example em cada ApiProperty/ApiPropertyOptional
+- validar DTOs de entrada com class-validator conforme o comportamento esperado; não impor validadores de entrada aos DTOs de saída
+- separar DTOs de entrada e saída; não reutilizar DTOs entre diferentes tipos de resposta, mesmo que tenham campos iguais
 
 Guards:
 
@@ -315,7 +318,7 @@ Antes de implementar:
 
 - localizar módulo semelhante
 - replicar padrão estrutural existente
-- reutilizar DTO compatível
+- criar DTO específico para cada finalidade e tipo de resposta
 
 Depois:
 
@@ -352,7 +355,7 @@ npm --dir app run build
 Sempre:
 
 - preservar formato de resposta existente
-- evitar duplicação de DTO
+- preservar DTOs distintos para contratos de resposta distintos
 - manter naming consistente
 - respeitar contrato OpenAPI
 
