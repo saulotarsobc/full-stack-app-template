@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "dev": "nest start --watch",
-    "build": "nest build --builder rspack",
+    "build": "nest build",
     "start": "node dist/main",
     "format": "prettier --write \"src/**/*.ts\"",
     "nest:start": "nest start",
@@ -39,6 +39,7 @@
     "@eslint/js": "^10.0.1",
     "@nestjs/cli": "^12.0.10",
     "@nestjs/schematics": "^12.0.10",
+    "@rspack/core": "^2.2.9",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.5",
     "eslint": "^10.13.0",
@@ -50,7 +51,9 @@
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
+    "tsconfig-paths-webpack-plugin": "^4.2.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.72.0"
+    "typescript-eslint": "^8.72.0",
+    "webpack-node-externals": "^3.0.0"
   }
 }
