@@ -10,10 +10,10 @@ export interface AuthLoginDto {
   password: string;
 }
 
-export interface AuthTokensResponseDto {
-  /** Access token JWT (curta duração) */
+export interface AuthLoginResponseDto {
+  /** Access token JWT emitido no login */
   accessToken: string;
-  /** Refresh token JWT (longa duração) */
+  /** Refresh token JWT emitido no login */
   refreshToken: string;
   /** Validade do access token em segundos */
   expiresIn: number;
@@ -24,19 +24,33 @@ export interface AuthRefreshDto {
   refreshToken: string;
 }
 
+export interface AuthRefreshResponseDto {
+  /** Access token JWT renovado */
+  accessToken: string;
+  /** Refresh token JWT renovado */
+  refreshToken: string;
+  /** Validade do access token em segundos */
+  expiresIn: number;
+}
+
 export interface AuthLogoutResponseDto {
+  /** Indica que as sessões foram revogadas */
   success: boolean;
 }
 
 export interface AuthMeGroupDto {
+  /** Identificador do grupo */
   id: number;
+  /** Nome do grupo */
   name: string;
 }
 
-export type AuthMeResponseDtoPermissionsItem = 'users.get' | 'users.post' | 'users.update' | 'users.delete' | 'groups.get' | 'groups.post' | 'groups.update' | 'groups.delete';
 export interface AuthMeResponseDto {
+  /** Identificador do usuário */
   id: number;
+  /** Nome do usuário */
   name: string;
+  /** E-mail do usuário */
   email: string;
   /**
      * Grupo ao qual o usuário pertence
@@ -44,7 +58,7 @@ export interface AuthMeResponseDto {
      */
   group: AuthMeGroupDto | null;
   /** Chaves de permissão efetivas do usuário */
-  permissions: AuthMeResponseDtoPermissionsItem[];
+  permissions: string[];
 }
 
 export interface CreateUserDto {
@@ -61,12 +75,48 @@ export interface CreateUserDto {
   group_id: number;
 }
 
-export interface UserResponseDto {
+export interface UserCreateResponseDto {
+  /** Identificador do usuário */
   id: number;
+  /** Nome do usuário */
   name: string;
+  /** E-mail do usuário */
   email: string;
+  /** Identificador do grupo do usuário */
   group_id: number;
+  /** Data de criação do usuário */
   createdAt: string;
+  /** Data da última atualização do usuário */
+  updatedAt: string;
+}
+
+export interface UserListResponseDto {
+  /** Identificador do usuário */
+  id: number;
+  /** Nome do usuário */
+  name: string;
+  /** E-mail do usuário */
+  email: string;
+  /** Identificador do grupo do usuário */
+  group_id: number;
+  /** Data de criação do usuário */
+  createdAt: string;
+  /** Data da última atualização do usuário */
+  updatedAt: string;
+}
+
+export interface UserFindResponseDto {
+  /** Identificador do usuário */
+  id: number;
+  /** Nome do usuário */
+  name: string;
+  /** E-mail do usuário */
+  email: string;
+  /** Identificador do grupo do usuário */
+  group_id: number;
+  /** Data de criação do usuário */
+  createdAt: string;
+  /** Data da última atualização do usuário */
   updatedAt: string;
 }
 
@@ -78,10 +128,41 @@ export interface UpdateUserDto {
   /**
      * Nova senha do usuário
      * @minLength 6
+     * @nullable
      */
-  password?: string;
+  password?: string | null;
   /** Id do grupo do usuário */
   group_id?: number;
+}
+
+export interface UserUpdateResponseDto {
+  /** Identificador do usuário */
+  id: number;
+  /** Nome do usuário */
+  name: string;
+  /** E-mail do usuário */
+  email: string;
+  /** Identificador do grupo do usuário */
+  group_id: number;
+  /** Data de criação do usuário */
+  createdAt: string;
+  /** Data da última atualização do usuário */
+  updatedAt: string;
+}
+
+export interface UserRemoveResponseDto {
+  /** Identificador do usuário */
+  id: number;
+  /** Nome do usuário */
+  name: string;
+  /** E-mail do usuário */
+  email: string;
+  /** Identificador do grupo do usuário */
+  group_id: number;
+  /** Data de criação do usuário */
+  createdAt: string;
+  /** Data da última atualização do usuário */
+  updatedAt: string;
 }
 
 export interface CreateGroupDto {

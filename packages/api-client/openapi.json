@@ -45,7 +45,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthTokensResponseDto"
+                  "$ref": "#/components/schemas/AuthLoginResponseDto"
                 }
               }
             }
@@ -81,7 +81,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthTokensResponseDto"
+                  "$ref": "#/components/schemas/AuthRefreshResponseDto"
                 }
               }
             }
@@ -114,9 +114,6 @@
           },
           "401": {
             "description": "Token ausente, inválido ou expirado"
-          },
-          "403": {
-            "description": "Permissões insuficientes"
           }
         },
         "security": [
@@ -148,9 +145,6 @@
           },
           "401": {
             "description": "Token ausente, inválido ou expirado"
-          },
-          "403": {
-            "description": "Permissões insuficientes"
           }
         },
         "security": [
@@ -185,16 +179,22 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponseDto"
+                  "$ref": "#/components/schemas/UserCreateResponseDto"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Dados inválidos ou grupo não encontrado"
           },
           "401": {
             "description": "Token ausente, inválido ou expirado"
           },
           "403": {
             "description": "Permissões insuficientes"
+          },
+          "409": {
+            "description": "E-mail já cadastrado ou reservado para o usuário root"
           }
         },
         "security": [
@@ -219,7 +219,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/UserResponseDto"
+                    "$ref": "#/components/schemas/UserListResponseDto"
                   }
                 }
               }
@@ -263,10 +263,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponseDto"
+                  "$ref": "#/components/schemas/UserFindResponseDto"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Identificador inválido"
           },
           "401": {
             "description": "Token ausente, inválido ou expirado"
@@ -317,19 +320,25 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponseDto"
+                  "$ref": "#/components/schemas/UserUpdateResponseDto"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Dados inválidos, identificador inválido ou grupo não encontrado"
           },
           "401": {
             "description": "Token ausente, inválido ou expirado"
           },
           "403": {
-            "description": "Permissões insuficientes"
+            "description": "Permissões insuficientes\n\nPermissões insuficientes ou tentativa de alterar o usuário root"
           },
           "404": {
             "description": "Usuário não encontrado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado ou reservado para o usuário root"
           }
         },
         "security": [
@@ -361,16 +370,19 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponseDto"
+                  "$ref": "#/components/schemas/UserRemoveResponseDto"
                 }
               }
             }
+          },
+          "400": {
+            "description": "Identificador inválido"
           },
           "401": {
             "description": "Token ausente, inválido ou expirado"
           },
           "403": {
-            "description": "Permissões insuficientes"
+            "description": "Permissões insuficientes\n\nPermissões insuficientes ou tentativa de remover o usuário root"
           },
           "404": {
             "description": "Usuário não encontrado"
@@ -756,16 +768,18 @@
           "password"
         ]
       },
-      "AuthTokensResponseDto": {
+      "AuthLoginResponseDto": {
         "type": "object",
         "properties": {
           "accessToken": {
             "type": "string",
-            "description": "Access token JWT (curta duração)"
+            "description": "Access token JWT emitido no login",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.c2lnbmF0dXJl"
           },
           "refreshToken": {
             "type": "string",
-            "description": "Refresh token JWT (longa duração)"
+            "description": "Refresh token JWT emitido no login",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.c2lnbmF0dXJl"
           },
           "expiresIn": {
             "type": "number",
@@ -784,11 +798,37 @@
         "properties": {
           "refreshToken": {
             "type": "string",
-            "description": "Refresh token emitido no login"
+            "description": "Refresh token emitido no login",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.c2lnbmF0dXJl"
           }
         },
         "required": [
           "refreshToken"
+        ]
+      },
+      "AuthRefreshResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Access token JWT renovado",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.c2lnbmF0dXJl"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Refresh token JWT renovado",
+            "example": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOjF9.c2lnbmF0dXJl"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Validade do access token em segundos",
+            "example": 900
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresIn"
         ]
       },
       "AuthLogoutResponseDto": {
@@ -796,6 +836,7 @@
         "properties": {
           "success": {
             "type": "boolean",
+            "description": "Indica que as sessões foram revogadas",
             "example": true
           }
         },
@@ -807,11 +848,14 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "number"
+            "type": "number",
+            "description": "Identificador do grupo",
+            "example": 1
           },
           "name": {
             "type": "string",
-            "example": "root"
+            "description": "Nome do grupo",
+            "example": "Administradores"
           }
         },
         "required": [
@@ -823,19 +867,27 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "number"
+            "type": "number",
+            "description": "Identificador do usuário",
+            "example": 42
           },
           "name": {
             "type": "string",
-            "example": "Root"
+            "description": "Nome do usuário",
+            "example": "Ana"
           },
           "email": {
             "type": "string",
-            "example": "root@mail.com"
+            "description": "E-mail do usuário",
+            "example": "ana@example.com"
           },
           "group": {
             "description": "Grupo ao qual o usuário pertence",
             "nullable": true,
+            "example": {
+              "id": 1,
+              "name": "Administradores"
+            },
             "type": "object",
             "allOf": [
               {
@@ -844,23 +896,13 @@
             ]
           },
           "permissions": {
-            "type": "array",
             "description": "Chaves de permissão efetivas do usuário",
             "example": [
               "users.get"
             ],
+            "type": "array",
             "items": {
-              "type": "string",
-              "enum": [
-                "users.get",
-                "users.post",
-                "users.update",
-                "users.delete",
-                "groups.get",
-                "groups.post",
-                "groups.update",
-                "groups.delete"
-              ]
+              "type": "string"
             }
           }
         },
@@ -904,31 +946,130 @@
           "group_id"
         ]
       },
-      "UserResponseDto": {
+      "UserCreateResponseDto": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "number"
+            "type": "number",
+            "description": "Identificador do usuário",
+            "example": 42
           },
           "name": {
             "type": "string",
+            "description": "Nome do usuário",
             "example": "Jane Doe"
           },
           "email": {
             "type": "string",
+            "description": "E-mail do usuário",
             "example": "jane@mail.com"
           },
           "group_id": {
             "type": "number",
-            "nullable": false
+            "description": "Identificador do grupo do usuário",
+            "example": 1
           },
           "createdAt": {
             "type": "string",
-            "format": "date-time"
+            "description": "Data de criação do usuário",
+            "format": "date-time",
+            "example": "2026-01-01T12:00:00.000Z"
           },
           "updatedAt": {
             "type": "string",
-            "format": "date-time"
+            "description": "Data da última atualização do usuário",
+            "format": "date-time",
+            "example": "2026-01-02T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "group_id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UserListResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Identificador do usuário",
+            "example": 42
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome do usuário",
+            "example": "Jane Doe"
+          },
+          "email": {
+            "type": "string",
+            "description": "E-mail do usuário",
+            "example": "jane@mail.com"
+          },
+          "group_id": {
+            "type": "number",
+            "description": "Identificador do grupo do usuário",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Data de criação do usuário",
+            "format": "date-time",
+            "example": "2026-01-01T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Data da última atualização do usuário",
+            "format": "date-time",
+            "example": "2026-01-02T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "group_id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UserFindResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Identificador do usuário",
+            "example": 42
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome do usuário",
+            "example": "Jane Doe"
+          },
+          "email": {
+            "type": "string",
+            "description": "E-mail do usuário",
+            "example": "jane@mail.com"
+          },
+          "group_id": {
+            "type": "number",
+            "description": "Identificador do grupo do usuário",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Data de criação do usuário",
+            "format": "date-time",
+            "example": "2026-01-01T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Data da última atualização do usuário",
+            "format": "date-time",
+            "example": "2026-01-02T12:00:00.000Z"
           }
         },
         "required": [
@@ -945,22 +1086,117 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "Nome do usuário"
+            "description": "Nome do usuário",
+            "example": "Jane Doe"
           },
           "email": {
             "type": "string",
-            "description": "E-mail do usuário"
+            "description": "E-mail do usuário",
+            "example": "jane@mail.com"
           },
           "password": {
             "type": "string",
             "description": "Nova senha do usuário",
-            "minLength": 6
+            "minLength": 6,
+            "nullable": true,
+            "example": "s3cret!"
           },
           "group_id": {
             "type": "number",
-            "description": "Id do grupo do usuário"
+            "description": "Id do grupo do usuário",
+            "example": 1
           }
         }
+      },
+      "UserUpdateResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Identificador do usuário",
+            "example": 42
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome do usuário",
+            "example": "Jane Doe"
+          },
+          "email": {
+            "type": "string",
+            "description": "E-mail do usuário",
+            "example": "jane@mail.com"
+          },
+          "group_id": {
+            "type": "number",
+            "description": "Identificador do grupo do usuário",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Data de criação do usuário",
+            "format": "date-time",
+            "example": "2026-01-01T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Data da última atualização do usuário",
+            "format": "date-time",
+            "example": "2026-01-02T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "group_id",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UserRemoveResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Identificador do usuário",
+            "example": 42
+          },
+          "name": {
+            "type": "string",
+            "description": "Nome do usuário",
+            "example": "Jane Doe"
+          },
+          "email": {
+            "type": "string",
+            "description": "E-mail do usuário",
+            "example": "jane@mail.com"
+          },
+          "group_id": {
+            "type": "number",
+            "description": "Identificador do grupo do usuário",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "Data de criação do usuário",
+            "format": "date-time",
+            "example": "2026-01-01T12:00:00.000Z"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "Data da última atualização do usuário",
+            "format": "date-time",
+            "example": "2026-01-02T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "group_id",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "CreateGroupDto": {
         "type": "object",

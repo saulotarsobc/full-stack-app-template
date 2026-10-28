@@ -11,7 +11,11 @@ import { ConfigService } from "@nestjs/config";
 import * as argon2 from "argon2";
 import { CreateUserDto } from "./dtos/create-user.dto";
 import { UpdateUserDto } from "./dtos/update-user.dto";
-import { UserResponseDto } from "./dtos/user.response.dto";
+import { UserCreateResponseDto } from "./dtos/user-create.response.dto";
+import { UserFindResponseDto } from "./dtos/user-find.response.dto";
+import { UserListResponseDto } from "./dtos/user-list.response.dto";
+import { UserRemoveResponseDto } from "./dtos/user-remove.response.dto";
+import { UserUpdateResponseDto } from "./dtos/user-update.response.dto";
 
 type UserRow = {
   id: number;
@@ -30,7 +34,7 @@ export class UsersService {
     private readonly rbacService: RbacService,
   ) {}
 
-  async create(data: CreateUserDto): Promise<UserResponseDto> {
+  async create(data: CreateUserDto): Promise<UserCreateResponseDto> {
     this.assertNotRootEmail(data.email);
     await this.assertEmailAvailable(data.email);
     await this.assertGroupExists(data.group_id);
@@ -48,17 +52,17 @@ export class UsersService {
     return this.toResponse(user);
   }
 
-  async findAll(): Promise<UserResponseDto[]> {
+  async findAll(): Promise<UserListResponseDto[]> {
     const users = await this.prisma.users.findMany({ orderBy: { id: "asc" } });
     return users.map((user) => this.toResponse(user));
   }
 
-  async findOne(id: number): Promise<UserResponseDto> {
+  async findOne(id: number): Promise<UserFindResponseDto> {
     const user = await this.getUserOrThrow(id);
     return this.toResponse(user);
   }
 
-  async update(id: number, data: UpdateUserDto): Promise<UserResponseDto> {
+  async update(id: number, data: UpdateUserDto): Promise<UserUpdateResponseDto> {
     const user = await this.getUserOrThrow(id);
 
     // The seeded root user must never be locked out via this endpoint.
@@ -91,7 +95,7 @@ export class UsersService {
     return this.toResponse(updated);
   }
 
-  async remove(id: number): Promise<UserResponseDto> {
+  async remove(id: number): Promise<UserRemoveResponseDto> {
     const user = await this.getUserOrThrow(id);
 
     if (this.isRootEmail(user.email)) {
@@ -142,7 +146,7 @@ export class UsersService {
     return email.trim().toLowerCase() === rootEmail.trim().toLowerCase();
   }
 
-  private toResponse(user: UserRow): UserResponseDto {
+  private toResponse(user: UserRow): UserFindResponseDto {
     return {
       id: user.id,
       name: user.name,

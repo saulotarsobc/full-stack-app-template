@@ -16,6 +16,6 @@ export function Auth(...permissions: PERMISSION_KEY[]) {
     UseGuards(JwtAuthGuard, PermissionsGuard),
     ApiBearerAuth("JWT"),
     ApiUnauthorizedResponse({ description: "Token ausente, inválido ou expirado" }),
-    ApiForbiddenResponse({ description: "Permissões insuficientes" }),
+    ...(permissions.length > 0 ? [ApiForbiddenResponse({ description: "Permissões insuficientes" })] : []),
   );
 }

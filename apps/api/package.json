@@ -7,7 +7,7 @@
   "license": "UNLICENSED",
   "scripts": {
     "dev": "nest start --watch",
-    "build": "nest build",
+    "build": "nest build --builder rspack",
     "start": "node dist/main",
     "format": "prettier --write \"src/**/*.ts\"",
     "nest:start": "nest start",

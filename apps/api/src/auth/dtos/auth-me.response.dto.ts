@@ -1,36 +1,28 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { PERMISSION_KEY } from "../../shared/enums/permission-key.enum";
-
-export class AuthMeGroupDto {
-  @ApiProperty({ type: Number })
-  id: number;
-
-  @ApiProperty({ type: String, example: "root" })
-  name: string;
-}
+import { AuthMeGroupDto } from "./auth-me-group.dto";
 
 export class AuthMeResponseDto {
-  @ApiProperty({ type: Number })
+  @ApiProperty({ description: "Identificador do usuário", type: Number, example: 42 })
   id: number;
 
-  @ApiProperty({ type: String, example: "Root" })
+  @ApiProperty({ description: "Nome do usuário", type: String, example: "Ana" })
   name: string;
 
-  @ApiProperty({ type: String, example: "root@mail.com" })
+  @ApiProperty({ description: "E-mail do usuário", type: String, example: "ana@example.com" })
   email: string;
 
   @ApiProperty({
     description: "Grupo ao qual o usuário pertence",
     type: AuthMeGroupDto,
     nullable: true,
+    example: { id: 1, name: "Administradores" },
   })
   group: AuthMeGroupDto | null;
 
   @ApiProperty({
     description: "Chaves de permissão efetivas do usuário",
-    enum: PERMISSION_KEY,
-    isArray: true,
-    example: [PERMISSION_KEY.USERS_GET],
+    type: [String],
+    example: ["users.get"],
   })
   permissions: string[];
 }

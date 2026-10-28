@@ -1,10 +1,11 @@
 import type {
   AppStatusResponseDto,
   AuthLoginDto,
+  AuthLoginResponseDto,
   AuthLogoutResponseDto,
   AuthMeResponseDto,
   AuthRefreshDto,
-  AuthTokensResponseDto,
+  AuthRefreshResponseDto,
   CreateGroupDto,
   CreateUserDto,
   GroupResponseDto,
@@ -12,7 +13,11 @@ import type {
   SetGroupPermissionsDto,
   UpdateGroupDto,
   UpdateUserDto,
-  UserResponseDto
+  UserCreateResponseDto,
+  UserFindResponseDto,
+  UserListResponseDto,
+  UserRemoveResponseDto,
+  UserUpdateResponseDto
 } from './client.schemas.js';
 
 import { axiosMutator } from '../axios.mutator.js';
@@ -40,8 +45,8 @@ export const appControllerStatus = (
  */
 export const authControllerLogin = (
     authLoginDto: AuthLoginDto,
- options?: SecondParameter<typeof axiosMutator<AuthTokensResponseDto>>,) => {
-      return axiosMutator<AuthTokensResponseDto>(
+ options?: SecondParameter<typeof axiosMutator<AuthLoginResponseDto>>,) => {
+      return axiosMutator<AuthLoginResponseDto>(
       {url: `/auth/login`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: authLoginDto
@@ -55,8 +60,8 @@ export const authControllerLogin = (
  */
 export const authControllerRefresh = (
     authRefreshDto: AuthRefreshDto,
- options?: SecondParameter<typeof axiosMutator<AuthTokensResponseDto>>,) => {
-      return axiosMutator<AuthTokensResponseDto>(
+ options?: SecondParameter<typeof axiosMutator<AuthRefreshResponseDto>>,) => {
+      return axiosMutator<AuthRefreshResponseDto>(
       {url: `/auth/refresh`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: authRefreshDto
@@ -96,8 +101,8 @@ export const authControllerMe = (
  */
 export const usersControllerCreate = (
     createUserDto: CreateUserDto,
- options?: SecondParameter<typeof axiosMutator<UserResponseDto>>,) => {
-      return axiosMutator<UserResponseDto>(
+ options?: SecondParameter<typeof axiosMutator<UserCreateResponseDto>>,) => {
+      return axiosMutator<UserCreateResponseDto>(
       {url: `/users`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createUserDto
@@ -111,8 +116,8 @@ export const usersControllerCreate = (
  */
 export const usersControllerFindAll = (
 
- options?: SecondParameter<typeof axiosMutator<UserResponseDto[]>>,) => {
-      return axiosMutator<UserResponseDto[]>(
+ options?: SecondParameter<typeof axiosMutator<UserListResponseDto[]>>,) => {
+      return axiosMutator<UserListResponseDto[]>(
       {url: `/users`, method: 'GET'
     },
       options);
@@ -124,8 +129,8 @@ export const usersControllerFindAll = (
  */
 export const usersControllerFindOne = (
     id: number,
- options?: SecondParameter<typeof axiosMutator<UserResponseDto>>,) => {
-      return axiosMutator<UserResponseDto>(
+ options?: SecondParameter<typeof axiosMutator<UserFindResponseDto>>,) => {
+      return axiosMutator<UserFindResponseDto>(
       {url: `/users/${id}`, method: 'GET'
     },
       options);
@@ -138,8 +143,8 @@ export const usersControllerFindOne = (
 export const usersControllerUpdate = (
     id: number,
     updateUserDto: UpdateUserDto,
- options?: SecondParameter<typeof axiosMutator<UserResponseDto>>,) => {
-      return axiosMutator<UserResponseDto>(
+ options?: SecondParameter<typeof axiosMutator<UserUpdateResponseDto>>,) => {
+      return axiosMutator<UserUpdateResponseDto>(
       {url: `/users/${id}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
       data: updateUserDto
@@ -153,8 +158,8 @@ export const usersControllerUpdate = (
  */
 export const usersControllerRemove = (
     id: number,
- options?: SecondParameter<typeof axiosMutator<UserResponseDto>>,) => {
-      return axiosMutator<UserResponseDto>(
+ options?: SecondParameter<typeof axiosMutator<UserRemoveResponseDto>>,) => {
+      return axiosMutator<UserRemoveResponseDto>(
       {url: `/users/${id}`, method: 'DELETE'
     },
       options);

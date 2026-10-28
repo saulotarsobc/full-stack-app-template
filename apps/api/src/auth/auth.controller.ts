@@ -9,7 +9,8 @@ import { AuthLoginDto } from "./dtos/auth-login.dto";
 import { AuthLogoutResponseDto } from "./dtos/auth-logout.response.dto";
 import { AuthMeResponseDto } from "./dtos/auth-me.response.dto";
 import { AuthRefreshDto } from "./dtos/auth-refresh.dto";
-import { AuthTokensResponseDto } from "./dtos/auth-tokens.response.dto";
+import { AuthLoginResponseDto } from "./dtos/auth-login.response.dto";
+import { AuthRefreshResponseDto } from "./dtos/auth-refresh.response.dto";
 
 @ApiTags(AuthSwagger.tag)
 @Controller("auth")
@@ -19,14 +20,14 @@ export class AuthController {
   @Post("login")
   @HttpCode(HttpStatus.OK)
   @AuthSwagger.login()
-  login(@Body() data: AuthLoginDto): Promise<AuthTokensResponseDto> {
+  login(@Body() data: AuthLoginDto): Promise<AuthLoginResponseDto> {
     return this.authService.login(data);
   }
 
   @Post("refresh")
   @HttpCode(HttpStatus.OK)
   @AuthSwagger.refresh()
-  refresh(@Body() data: AuthRefreshDto): Promise<AuthTokensResponseDto> {
+  refresh(@Body() data: AuthRefreshDto): Promise<AuthRefreshResponseDto> {
     return this.authService.refresh(data);
   }
 

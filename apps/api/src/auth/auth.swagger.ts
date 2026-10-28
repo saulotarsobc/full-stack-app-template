@@ -2,7 +2,8 @@ import { applyDecorators } from "@nestjs/common";
 import { ApiOkResponse, ApiOperation, ApiUnauthorizedResponse } from "@nestjs/swagger";
 import { AuthLogoutResponseDto } from "./dtos/auth-logout.response.dto";
 import { AuthMeResponseDto } from "./dtos/auth-me.response.dto";
-import { AuthTokensResponseDto } from "./dtos/auth-tokens.response.dto";
+import { AuthLoginResponseDto } from "./dtos/auth-login.response.dto";
+import { AuthRefreshResponseDto } from "./dtos/auth-refresh.response.dto";
 
 export class AuthSwagger {
   static readonly tag = "Auth";
@@ -10,7 +11,7 @@ export class AuthSwagger {
   static login() {
     return applyDecorators(
       ApiOperation({ summary: "Login", description: "Autentica o usuário e retorna access + refresh tokens" }),
-      ApiOkResponse({ description: "Tokens emitidos com sucesso", type: AuthTokensResponseDto }),
+      ApiOkResponse({ description: "Tokens emitidos com sucesso", type: AuthLoginResponseDto }),
       ApiUnauthorizedResponse({ description: "Credenciais inválidas" }),
     );
   }
@@ -18,7 +19,7 @@ export class AuthSwagger {
   static refresh() {
     return applyDecorators(
       ApiOperation({ summary: "Refresh", description: "Rotaciona o refresh token e emite novos tokens" }),
-      ApiOkResponse({ description: "Tokens renovados com sucesso", type: AuthTokensResponseDto }),
+      ApiOkResponse({ description: "Tokens renovados com sucesso", type: AuthRefreshResponseDto }),
       ApiUnauthorizedResponse({ description: "Refresh token inválido, expirado ou revogado" }),
     );
   }

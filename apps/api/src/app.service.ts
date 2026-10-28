@@ -9,7 +9,7 @@ export class AppStatusResponseDto {
     example: "ok",
     nullable: false,
   })
-  status: string;
+  status!: string;
 }
 
 @Injectable()

@@ -9,7 +9,8 @@ import { AuthLoginDto } from "./dtos/auth-login.dto";
 import { AuthLogoutResponseDto } from "./dtos/auth-logout.response.dto";
 import { AuthMeResponseDto } from "./dtos/auth-me.response.dto";
 import { AuthRefreshDto } from "./dtos/auth-refresh.dto";
-import { AuthTokensResponseDto } from "./dtos/auth-tokens.response.dto";
+import { AuthLoginResponseDto } from "./dtos/auth-login.response.dto";
+import { AuthRefreshResponseDto } from "./dtos/auth-refresh.response.dto";
 import { RbacService } from "./rbac.service";
 
 @Injectable()
@@ -23,7 +24,7 @@ export class AuthService {
     private readonly rbacService: RbacService,
   ) {}
 
-  async login(data: AuthLoginDto): Promise<AuthTokensResponseDto> {
+  async login(data: AuthLoginDto): Promise<AuthLoginResponseDto> {
     const user = await this.prisma.users.findUnique({ where: { email: data.email } });
 
     const passwordMatches = user ? await this.verifyPassword(user.password, data.password) : false;
@@ -37,7 +38,7 @@ export class AuthService {
     return tokens;
   }
 
-  async refresh(data: AuthRefreshDto): Promise<AuthTokensResponseDto> {
+  async refresh(data: AuthRefreshDto): Promise<AuthRefreshResponseDto> {
     let payload: RefreshTokenPayload;
     try {
       payload = await this.jwtService.verifyAsync<RefreshTokenPayload>(data.refreshToken, {
@@ -96,7 +97,10 @@ export class AuthService {
     }
   }
 
-  private async issueTokens(userId: number, email: string): Promise<AuthTokensResponseDto> {
+  private async issueTokens(
+    userId: number,
+    email: string,
+  ): Promise<{ accessToken: string; refreshToken: string; expiresIn: number }> {
     const accessSecret = this.configService.getOrThrow<string>("JWT_ACCESS_SECRET");
     const refreshSecret = this.configService.getOrThrow<string>("JWT_REFRESH_SECRET");
     const accessExpiresIn = this.configService.getOrThrow<string>("JWT_ACCESS_EXPIRES_IN");
