@@ -24,7 +24,7 @@ Leia o `AGENTS.md` da raiz e as instruções locais do escopo.
 - Cada `ApiOperation` deve ter `summary` e `description`, em português, descrevendo
   a operação real. Evite descrições genéricas repetidas para operações diferentes.
 - Crie um DTO para cada finalidade, em arquivo próprio em
-  `apps/api/src/<modulo>/dto/`. Separe body, query e respostas quando representarem
+  `apps/api/src/<modulo>/dtos/`. Separe body, query e respostas quando representarem
   contratos distintos; nomeie classes e arquivos pela operação/finalidade.
 - Não reutilize DTOs entre diferentes tipos de resposta, mesmo que hoje tenham os
   mesmos campos. Por exemplo, login e refresh devem ter `AuthLoginResponseDto` e
@@ -95,10 +95,7 @@ o tipo concreto (por exemplo, `type: [ItemResponseDto]`) e um exemplo com essa f
    consumidores afetados. Não esconda impacto de renomeações com casts no frontend.
 
 Módulos antigos podem ter `dtos/`, DTOs compartilhados ou múltiplas classes num arquivo.
-Esses exemplos não anulam as regras acima. Em uma adequação solicitada, mova os DTOs
-em escopo para `dto/`, separe os contratos e atualize imports. Não migre módulos
-inteiros alheios ao pedido. Não altere comportamento funcional apenas para satisfazer
-uma anotação e não imponha validadores de entrada aos DTOs de saída sem necessidade.
+Esses exemplos não anulam as regras acima. Em uma adequação solicitada, separe os contratos e atualize imports. Não migre módulos inteiros alheios ao pedido. Não altere comportamento funcional apenas para satisfazer uma anotação e não imponha validadores de entrada aos DTOs de saída sem necessidade.
 
 ## Validação do OpenAPI e Orval
 

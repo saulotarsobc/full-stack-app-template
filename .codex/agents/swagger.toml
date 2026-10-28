@@ -22,14 +22,12 @@ Estrutura:
 - No controller, use @ApiTags(<Modulo>Swagger.tag) e @<Modulo>Swagger.<metodo>().
   Mantenha decorators funcionais, guards, interceptors, verbos HTTP e @HttpCode ali.
 - Cada ApiOperation deve declarar summary e description úteis e em português.
-- Use um DTO específico por finalidade, em arquivo próprio na pasta dto/ do módulo.
+- Use um DTO específico por finalidade, em arquivo próprio na pasta dtos/ do módulo.
   Separe entradas e saídas e diferentes tipos de resposta, mesmo com campos iguais.
   Não reutilize o mesmo DTO entre respostas semanticamente distintas.
 - Cada propriedade deve ter ApiProperty ou ApiPropertyOptional com description,
   type e example explícitos e coerentes. Interfaces e tipos TypeScript isolados
   não fornecem metadata de runtime suficiente para o OpenAPI.
-- Ao adequar DTOs existentes de dtos/ para dto/, atualize os imports no escopo.
-  Não reformate ou converta módulos fora do pedido apenas por diferença de estilo.
 
 Fidelidade do contrato:
 - Documente cada resposta de sucesso com status, conteúdo e schema reais. Confira

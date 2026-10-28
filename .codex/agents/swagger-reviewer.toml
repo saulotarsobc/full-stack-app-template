@@ -27,7 +27,7 @@ Critérios:
 - Classe <Modulo>Swagger (AuthSwagger, por exemplo), tag e métodos por operação
   com applyDecorators; documentação centralizada no arquivo Swagger do módulo.
 - ApiOperation com summary e description específicos e em português.
-- Um DTO por finalidade em arquivo próprio em dto/ do módulo; entradas e saídas
+- Um DTO por finalidade em arquivo próprio em dtos/ do módulo; entradas e saídas
   separadas; nenhum DTO compartilhado entre respostas semanticamente distintas.
 - ApiProperty/ApiPropertyOptional com description, type e example explícitos;
   exemplos coerentes, tipos aninhados, arrays e enums concretos.
