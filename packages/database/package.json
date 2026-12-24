@@ -19,6 +19,7 @@
     "prisma:generate": "prisma generate",
     "prisma:pull": "prisma db pull",
     "typeorm": "typeorm-ts-node-commonjs",
+    "migrate:create": "node scripts/create-migration.cjs",
     "migrate:up": "typeorm-ts-node-commonjs migration:run -d typeorm-datasource.ts && pnpm run prisma:pull && pnpm run prisma:generate",
     "migrate:down": "typeorm-ts-node-commonjs migration:revert -d typeorm-datasource.ts && pnpm run prisma:pull && pnpm run prisma:generate",
     "check-types": "tsc --noEmit"

@@ -61,14 +61,12 @@ Use um banco novo para cada aplicação. A troca de imagem não converte dados n
 O Compose usa volumes por projeto e portas locais. Para executar projetos em paralelo, escolha portas distintas e ajuste as URLs.
 
 1. Execute `docker compose up -d --wait database` e configure `packages/database/.env`.
-2. Para criar a primeira migration, substitua `NomeDaMigration` no comando abaixo e implemente `up` e `down`.
+2. Execute `pnpm migrate:create CreateCustomers` na raiz, trocando `CreateCustomers` pelo nome da migration.
+   O comando cria `packages/database/typeorm/migration/<timestamp>-CreateCustomers.ts` sem conectar ao banco.
+   Implemente `up` e `down` no arquivo gerado.
 3. Confira o destino e execute `pnpm migrate:up`. O TypeORM aplica as mudanças e o Prisma introspecta o banco e gera o cliente.
    Revise e versione a migration e o schema atualizado. `pnpm migrate:down` reverte a última migration e pode remover dados.
 4. Configure a mesma `DATABASE_URL` em `apps/api/.env` e importe `PrismaModule` em `AppModule` para usar `PrismaService`.
-
-```sh
-pnpm --filter @fullstack-app/database exec typeorm migration:create typeorm/migration/NomeDaMigration
-```
 
 Veja as [convenções de banco](packages/database/AGENTS.md). O build normal gera o cliente a partir do schema versionado.
 

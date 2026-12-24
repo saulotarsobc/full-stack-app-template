@@ -12,6 +12,7 @@
     "build:api-client": "turbo run build --filter=@fullstack-app/api-client",
     "build:database": "pnpm --filter @fullstack-app/database build",
     "start": "turbo run start",
+    "migrate:create": "pnpm --filter @fullstack-app/database migrate:create",
     "migrate:up": "pnpm --filter @fullstack-app/database migrate:up",
     "migrate:down": "pnpm --filter @fullstack-app/database migrate:down",
     "format": "prettier --write \"**/*.{ts,tsx,mjs,cjs,js}\"",

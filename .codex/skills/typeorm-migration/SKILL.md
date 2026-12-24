@@ -28,10 +28,10 @@ Leia `packages/database/AGENTS.md` para as regras do especialista `database`, in
 1. **Criar o arquivo de migration** (gera nome com timestamp):
 
    ```bash
-   pnpm --filter @fullstack-app/database exec typeorm migration:create typeorm/migration/<NomeDescritivo>
+   pnpm migrate:create CreatePlanTable
    ```
 
-   Ex.: `migration:create typeorm/migration/CreatePlanTable`.
+   Substitua `CreatePlanTable` pelo nome em PascalCase, sem caminho ou extensão.
    Confira que o timestamp gerado é posterior ao da última migration.
 
 2. **Implementar `up()` e `down()`** no arquivo gerado (ver padrões abaixo).
