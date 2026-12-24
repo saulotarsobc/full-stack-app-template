@@ -19,9 +19,9 @@
     "prisma:generate": "prisma generate",
     "prisma:pull": "prisma db pull",
     "typeorm": "typeorm-ts-node-commonjs",
-    "migrate": "ts-node ./scripts/migrate.ts",
-    "migrate:up": "typeorm-ts-node-commonjs migration:run -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate",
-    "migrate:down": "typeorm-ts-node-commonjs migration:revert -d typeorm-datasource.ts && npm run prisma:pull && npm run prisma:generate"
+    "migrate:up": "typeorm-ts-node-commonjs migration:run -d typeorm-datasource.ts && pnpm run prisma:pull && pnpm run prisma:generate",
+    "migrate:down": "typeorm-ts-node-commonjs migration:revert -d typeorm-datasource.ts && pnpm run prisma:pull && pnpm run prisma:generate",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
     "@prisma/adapter-mariadb": "^7.10.1",
@@ -30,10 +30,8 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "@types/readline-sync": "^1.4.8",
     "mysql2": "^3.27.0",
     "prisma": "^7.10.1",
-    "readline-sync": "^1.4.10",
     "ts-node": "^10.9.2",
     "tsx": "^4.23.16",
     "typeorm": "^1.1.4",

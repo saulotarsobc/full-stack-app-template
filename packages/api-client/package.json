@@ -3,8 +3,9 @@
   "version": "0.0.1",
   "scripts": {
     "orval": "orval",
-    "generate-openapi": "npx ts-node -r ./scripts/register-paths.js scripts/generate-openapi.ts",
-    "build": "pnpm generate-openapi && pnpm orval && tsc"
+    "generate-openapi": "ts-node -r ./scripts/register-paths.js scripts/generate-openapi.ts",
+    "build": "pnpm generate-openapi && pnpm orval && tsc",
+    "check-types": "tsc --noEmit"
   },
   "exports": {
     ".": {
@@ -21,6 +22,7 @@
     "orval": "^8.55.0",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@fullstack-app/api": "workspace:*"
   }
 }

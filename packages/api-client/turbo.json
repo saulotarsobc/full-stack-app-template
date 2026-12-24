@@ -1,0 +1,9 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": ["$TURBO_DEFAULT$", "!openapi.json", "!src/generated/**"],
+      "outputs": ["dist/**", "openapi.json", "src/generated/**"]
+    }
+  }
+}

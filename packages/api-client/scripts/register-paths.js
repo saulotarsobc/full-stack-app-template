@@ -12,3 +12,6 @@ register({
   baseUrl: resolve(__dirname, "../../../apps/api"),
   paths: { "@/*": ["src/*"] },
 });
+
+// Sinaliza a geração antes de importar os módulos da API.
+process.env.OPENAPI_GEN = "true";
