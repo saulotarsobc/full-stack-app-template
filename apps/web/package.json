@@ -5,23 +5,16 @@
   "scripts": {
     "dev": "next dev -p 4001",
     "build": "next build",
-    "start": "next start -p 4001"
+    "start": "next start -p 4001",
+    "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@mantine/code-highlight": "^9.9.1",
     "@mantine/core": "^9.9.1",
-    "@mantine/dates": "^9.9.1",
-    "@mantine/dropzone": "^9.9.1",
-    "@mantine/form": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
-    "@mantine/modals": "^9.9.1",
-    "@mantine/notifications": "^9.9.1",
     "@fullstack-app/api-client": "workspace:*",
-    "dayjs": "^1.11.23",
     "next": "^16.5.3",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "socket.io-client": "^4.8.4"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
