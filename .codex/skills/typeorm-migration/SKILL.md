@@ -60,11 +60,23 @@ Leia `packages/database/AGENTS.md` para as regras do especialista `database`, in
 ## Helpers de coluna (reutilizar SEMPRE)
 
 - `idColumn(name = "id")` — PK int auto-increment. De `../columns/idColumn`.
-- `timestampColumn("created_at" | "updated_at")` — `timestamptz` com `CURRENT_TIMESTAMP` na inserção. Atualize `updated_at` nas escritas ou use um trigger se necessário. De `../columns/timestampColumn`.
+- `timestampColumn("created_at" | "updated_at")` — `timestamptz` com `CURRENT_TIMESTAMP` apenas na inserção. De `../columns/timestampColumn`.
 
 Se um novo padrão de coluna se repetir (ex.: `uuidColumn`, `softDeleteColumn`), crie um helper em `packages/database/typeorm/columns/` em vez de duplicar o literal.
 
-## Modelo de referência (criar tabela + índice único)
+## Atualização automática de `updated_at`
+
+Toda tabela com `updated_at` deve atualizar o campo no PostgreSQL a cada `UPDATE`, inclusive via SQL direto.
+Não dependa da aplicação ou do Prisma. Sem essa coluna, não crie a função nem o trigger.
+
+- No mesmo `up()` que cria a tabela ou adiciona a coluna, crie a função `set_<tabela>_updated_at()` e depois
+  o trigger `BEFORE UPDATE FOR EACH ROW`. Atribua `statement_timestamp()` a `NEW.updated_at` e retorne `NEW`.
+  Use `queryRunner.query` para esse DDL porque o QueryRunner não oferece API para funções e triggers PostgreSQL.
+- Em tabela existente, verifique se já há um trigger equivalente. Se faltar, use uma nova migration sem editar o histórico.
+- No `down()`, remova primeiro o trigger e depois a função exclusiva criada pela migration, antes de remover a coluna
+  ou a tabela. Não remova funções compartilhadas.
+
+## Modelo de referência (criar tabela + trigger + índice único)
 
 ```ts
 import { MigrationInterface, QueryRunner, Table, TableIndex } from "typeorm";
@@ -86,6 +98,20 @@ export class CreatePlanTable1780322691377 implements MigrationInterface {
       }),
     );
 
+    await queryRunner.query(`
+      CREATE FUNCTION set_plans_updated_at() RETURNS trigger AS $$
+      BEGIN
+        NEW.updated_at := statement_timestamp();
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql
+    `);
+    await queryRunner.query(`
+      CREATE TRIGGER set_plans_updated_at
+      BEFORE UPDATE ON plans
+      FOR EACH ROW EXECUTE FUNCTION set_plans_updated_at()
+    `);
+
     await queryRunner.createIndex(
       "plans",
       new TableIndex({ columnNames: ["name"], name: "UQ_PLAN_NAME", isUnique: true }),
@@ -94,6 +120,8 @@ export class CreatePlanTable1780322691377 implements MigrationInterface {
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.dropIndex("plans", "UQ_PLAN_NAME");
+    await queryRunner.query("DROP TRIGGER set_plans_updated_at ON plans");
+    await queryRunner.query("DROP FUNCTION set_plans_updated_at()");
     await queryRunner.dropTable("plans");
   }
 }
@@ -143,6 +171,8 @@ await queryRunner.dropColumn("users", "phone");
 - [ ] `down()` na ordem inversa, com limites de recuperação de dados documentados.
 - [ ] Atualização sobre schema anterior com dados e sequência completa em banco vazio verificadas em ambientes isolados.
 - [ ] Helpers `idColumn`/`timestampColumn` reutilizados quando aplicável.
+- [ ] Se houver `updated_at`, valide no PostgreSQL que um `UPDATE` direto de outro campo, sem enviar datas,
+      avança `updated_at` e preserva `created_at` (se existir). Teste também a reversão e a reaplicação.
 - [ ] Índices/FKs nomeados no padrão do projeto.
 - [ ] `pnpm --filter @fullstack-app/database migrate:up` executado (ou orientado ao usuário) e `schema.prisma` sincronizado via `db pull` + `generate`.
 - [ ] `schema.prisma` NÃO editado manualmente.

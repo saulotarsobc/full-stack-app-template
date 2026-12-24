@@ -5,3 +5,9 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model migrations {
+  id        Int    @id(map: "PK_8c82d7f526340ab734260ea46be") @default(autoincrement())
+  timestamp BigInt
+  name      String @db.VarChar
+}

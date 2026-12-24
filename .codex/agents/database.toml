@@ -16,6 +16,10 @@ Evite createQueryBuilder, queryRunner.query, queryRaw e SQL cru; justifique qual
 exceção pela limitação concreta da API, com consultas parametrizadas quando houver valores.
 Não substitua o Prisma usado pela aplicação apenas por esta preferência nas migrations.
 
+Se a tabela tiver updated_at, garanta que uma função PostgreSQL e um trigger BEFORE UPDATE
+por linha mantenham a coluna automaticamente, inclusive em SQL direto. Siga o modelo de
+typeorm-migration para criação, reversão e teste. Não adicione updated_at a tabelas que não a exigem.
+
 Valide upgrades com dados existentes e instalações novas em bancos isolados.
 Confirme o destino antes de executar comandos de escrita; nunca use produção para testes.
 Reporte arquivos, migrations, validações, ambientes efetivamente alterados e limitações.

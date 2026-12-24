@@ -4,7 +4,8 @@ O template começa apenas com generator e datasource. O build gera o Prisma Clie
 Use a skill `typeorm-migration` quando uma funcionalidade precisar de dados persistentes.
 
 - Confira o destino de `DATABASE_URL` antes de qualquer escrita. Valide em PostgreSQL isolado.
-- Use `timestamptz` para instantes. O helper inicializa `updated_at` na inserção. Atualize o campo explicitamente nas escritas.
+- Use `timestamptz` para instantes. Quando houver `updated_at`, o helper inicializa o campo na inserção e uma
+  função com trigger `BEFORE UPDATE` o atualiza no PostgreSQL. Siga o [modelo da skill](../../.codex/skills/typeorm-migration/SKILL.md).
 - Uma responsabilidade por migration em `typeorm/migration/`, no máximo uma tabela criada por arquivo.
   Prefira QueryRunner e os helpers de `typeorm/columns/` quando compatíveis.
 - Preserve migrations já aplicadas. Planeje reversão e explique operações com perda de dados.
