@@ -1,16 +1,17 @@
 import { Controller, Get } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { AppService, AppStatusResponseDto } from "./app.service";
+import { AppService } from "./app.service";
 import { AppSwagger } from "./app.swagger";
+import { AppHealthResponseDto } from "./dtos/app-health.response.dto";
 
 @ApiTags(AppSwagger.tag)
-@Controller("app")
+@Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @AppSwagger.status()
-  @Get("status")
-  status(): AppStatusResponseDto {
-    return this.appService.status();
+  @AppSwagger.health()
+  @Get("health")
+  health(): AppHealthResponseDto {
+    return this.appService.health();
   }
 }

@@ -8,7 +8,6 @@ export class PrismaService extends PrismaClient implements OnModuleDestroy {
   constructor(configService: ConfigService) {
     super({
       adapter: new PrismaMariaDb(configService.getOrThrow("DATABASE_URL")),
-      // log: ["query", "error", "warn", "info"],
       log: ["error", "warn", "info"],
     });
   }

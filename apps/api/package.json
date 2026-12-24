@@ -9,24 +9,20 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main",
-    "format": "prettier --write \"src/**/*.ts\"",
     "nest:start": "nest start",
     "debug": "nest start --debug --watch",
-    "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix"
+    "check-types": "tsc --noEmit",
+    "test": "node --test --require ts-node/register test/health.test.cjs"
   },
   "dependencies": {
     "@fullstack-app/database": "workspace:*",
     "@nestjs/common": "^12.7.6",
     "@nestjs/config": "^12.1.2",
     "@nestjs/core": "^12.7.6",
-    "@nestjs/jwt": "^12.0.6",
-    "@nestjs/mapped-types": "*",
-    "@nestjs/microservices": "^12.7.6",
     "@nestjs/platform-express": "^12.7.6",
     "@nestjs/swagger": "^12.2.0",
     "@prisma/adapter-mariadb": "^7.10.1",
     "@scalar/nestjs-api-reference": "^1.2.51",
-    "argon2": "^0.45.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "helmet": "^8.3.0",
@@ -35,25 +31,17 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3.3.7",
-    "@eslint/js": "^10.0.1",
     "@nestjs/cli": "^12.1.0",
     "@nestjs/schematics": "^12.1.0",
     "@rspack/core": "^2.3.7",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-prettier": "^5.5.7",
-    "globals": "^17.15.1",
-    "prettier": "^3.10.3",
     "source-map-support": "^0.5.21",
     "ts-loader": "^9.6.2",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "tsconfig-paths-webpack-plugin": "^4.2.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.77.0",
     "webpack-node-externals": "^3.0.0"
   }
 }

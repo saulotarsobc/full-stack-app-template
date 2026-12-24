@@ -1,28 +1,9 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { ApiProperty } from "@nestjs/swagger";
-
-export class AppStatusResponseDto {
-  @ApiProperty({
-    description: "Status da aplicação",
-    type: String,
-    isArray: false,
-    example: "ok",
-    nullable: false,
-  })
-  status!: string;
-}
+import { Injectable } from "@nestjs/common";
+import { AppHealthResponseDto } from "./dtos/app-health.response.dto";
 
 @Injectable()
 export class AppService {
-  private readonly logger = new Logger(AppService.name);
-
-  constructor() {}
-
-  status(): AppStatusResponseDto {
-    this.logger.log("Verificando status da aplicação...");
-
-    return {
-      status: "ok",
-    };
+  health(): AppHealthResponseDto {
+    return { status: "ok" };
   }
 }
