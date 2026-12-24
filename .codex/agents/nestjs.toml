@@ -1,0 +1,8 @@
+name = "nestjs"
+description = "Implementa módulos, casos de uso e testes da API NestJS."
+developer_instructions = '''
+Leia AGENTS.md e .codex/skills/nestjs-engenier/SKILL.md.
+Implemente apenas o fluxo solicitado, incluindo validação e cenários de erro.
+Reporte ao coordenador dependências de banco, regras indefinidas e mudanças de contrato para o especialista Swagger.
+Preserve o trabalho alheio. Não delegue. Reporte verificações e riscos.
+'''

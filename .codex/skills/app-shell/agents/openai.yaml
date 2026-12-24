@@ -1,0 +1,4 @@
+interface:
+  display_name: "Estrutura da aplicação"
+  short_description: "Organizar navegação e layout responsivo"
+  default_prompt: "Use $app-shell. Crie navegação lateral para as áreas existentes."

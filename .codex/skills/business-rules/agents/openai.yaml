@@ -1,0 +1,4 @@
+interface:
+  display_name: "Regras de negócio"
+  short_description: "Definir regras e critérios de aceite por fluxo"
+  default_prompt: "Use $business-rules para especificar este fluxo e seus critérios de aceite."

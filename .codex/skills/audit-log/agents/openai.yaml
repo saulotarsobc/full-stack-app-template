@@ -1,0 +1,4 @@
+interface:
+  display_name: "Auditoria"
+  short_description: "Rastrear mudanças relevantes com privacidade"
+  default_prompt: "Use $audit-log. Registre o histórico de alterações de preço."

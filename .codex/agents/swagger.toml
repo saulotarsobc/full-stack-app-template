@@ -69,7 +69,7 @@ Pipeline e validação:
   A geração terminar com sucesso não prova que a tipagem representa a API.
 - O axiosMutator retorna response.data diretamente. Não invente um envelope
   AxiosResponse ou data no contrato para acomodar o client.
-- Execute pnpm --filter @provedor-conect/api check-types e verifique os consumidores
+- Execute pnpm --filter @fullstack-app/api check-types e verifique os consumidores
   afetados; use pnpm check-types quando o impacto alcançar vários workspaces.
   Acrescente testes de contrato relevantes quando houver risco real de regressão.
 - Para revisão sem alterações, examine os artefatos existentes e reporte defasagens;

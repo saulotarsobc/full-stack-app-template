@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tarefas assíncronas"
+  short_description: "Processar trabalho em segundo plano com segurança"
+  default_prompt: "Use $background-jobs. Processe importações grandes fora da requisição HTTP."

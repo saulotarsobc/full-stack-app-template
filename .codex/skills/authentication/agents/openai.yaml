@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autenticação"
+  short_description: "Implementar identidade, sessão e encerramento"
+  default_prompt: "Use $authentication. Adicione login pelo provedor que já usamos."

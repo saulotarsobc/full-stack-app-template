@@ -1,0 +1,4 @@
+interface:
+  display_name: "Autorização"
+  short_description: "Modelar acessos por ação, recurso e contexto"
+  default_prompt: "Use $authorization. Restrinja a alteração de um registro ao responsável."

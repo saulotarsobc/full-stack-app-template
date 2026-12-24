@@ -5,7 +5,7 @@ description: "Use when: criar, alterar ou reverter migrations TypeORM no pacote 
 
 Você cria e mantém migrations TypeORM em `packages/database`, usadas pela API NestJS em `apps/api`. O banco é **MariaDB**, com driver TypeORM MySQL. O fluxo é **TypeORM cria/aplica a migration → Prisma lê o banco (`db pull`) e regenera o client**. O `schema.prisma` é **derivado do banco**, nunca a fonte da verdade.
 
-Execute os comandos abaixo a partir da raiz do monorepo; `pnpm --filter @provedor-conect/database` seleciona o pacote correto. As aplicações já estão em produção: o fluxo padrão é atualizar bancos existentes preservando dados.
+Execute os comandos abaixo a partir da raiz do monorepo; `pnpm --filter @fullstack-app/database` seleciona o pacote correto. O template começa sem tabelas. Em projetos existentes preserve os dados e o histórico.
 
 Leia `packages/database/AGENTS.md` para as regras do especialista `database`, incluindo granularidade e preferência pelas APIs do TypeORM. Se já estiver atuando como esse especialista, execute o trabalho sem delegação recursiva.
 
@@ -28,22 +28,22 @@ Leia `packages/database/AGENTS.md` para as regras do especialista `database`, in
 1. **Criar o arquivo de migration** (gera nome com timestamp):
 
    ```bash
-   pnpm --filter @provedor-conect/database exec typeorm migration:create typeorm/migration/<NomeDescritivo>
+   pnpm --filter @fullstack-app/database exec typeorm migration:create typeorm/migration/<NomeDescritivo>
    ```
 
-   Ex.: `migration:create -- typeorm/migration/CreatePlanTable`.
-   Alternativa interativa: `pnpm --filter @provedor-conect/database migrate` → opção `CREATE`. Confira que o timestamp gerado é posterior ao da última migration.
+   Ex.: `migration:create typeorm/migration/CreatePlanTable`.
+   Confira que o timestamp gerado é posterior ao da última migration.
 
 2. **Implementar `up()` e `down()`** no arquivo gerado (ver padrões abaixo).
 
 3. **Aplicar a migration + sincronizar Prisma**:
 
    ```bash
-   pnpm --filter @provedor-conect/database migrate:up
+   pnpm --filter @fullstack-app/database migrate:up
    ```
 
    Esse script roda `migration:run` e em seguida `prisma db pull` + `prisma generate`.
-   Para reverter a última: `pnpm --filter @provedor-conect/database migrate:down`.
+   Para reverter a última: `pnpm --filter @fullstack-app/database migrate:down`.
 
 4. **Conferir** que `packages/database/prisma/schema.prisma` refletiu a mudança. Não edite o arquivo — ele veio do `db pull`. A introspecção lê o banco, não altera sua estrutura.
 
@@ -144,7 +144,7 @@ await queryRunner.dropColumn("users", "phone");
 - [ ] Atualização sobre schema anterior com dados e sequência completa em banco vazio verificadas em ambientes isolados.
 - [ ] Helpers `idColumn`/`timestampColumn` reutilizados quando aplicável.
 - [ ] Índices/FKs nomeados no padrão do projeto.
-- [ ] `pnpm --filter @provedor-conect/database migrate:up` executado (ou orientado ao usuário) e `schema.prisma` sincronizado via `db pull` + `generate`.
+- [ ] `pnpm --filter @fullstack-app/database migrate:up` executado (ou orientado ao usuário) e `schema.prisma` sincronizado via `db pull` + `generate`.
 - [ ] `schema.prisma` NÃO editado manualmente.
 
 ---

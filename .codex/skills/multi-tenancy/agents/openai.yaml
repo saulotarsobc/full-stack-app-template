@@ -1,0 +1,4 @@
+interface:
+  display_name: "Isolamento entre organizações"
+  short_description: "Isolar dados de organizações no mesmo produto"
+  default_prompt: "Use $multi-tenancy. Separe os registros de cada empresa."

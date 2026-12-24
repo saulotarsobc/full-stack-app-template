@@ -1,0 +1,4 @@
+interface:
+  display_name: "Listagem de dados"
+  short_description: "Montar tabelas com filtros e paginação estáveis"
+  default_prompt: "Use $data-table. Liste pedidos com filtro por situação e data."

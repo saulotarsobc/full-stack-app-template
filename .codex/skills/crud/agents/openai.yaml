@@ -1,0 +1,4 @@
+interface:
+  display_name: "Cadastro completo"
+  short_description: "Entregar operações de cadastro da API à interface"
+  default_prompt: "Use $crud. Crie cadastro e edição de fornecedores sem exclusão."

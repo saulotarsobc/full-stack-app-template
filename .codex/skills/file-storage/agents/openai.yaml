@@ -1,0 +1,4 @@
+interface:
+  display_name: "Arquivos"
+  short_description: "Integrar envio, leitura e remoção de arquivos"
+  default_prompt: "Use $file-storage. Adicione anexos privados a uma solicitação."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Notificações"
+  short_description: "Entregar avisos com preferências e deduplicação"
+  default_prompt: "Use $notifications. Avise a pessoa responsável quando o pedido estiver pronto."

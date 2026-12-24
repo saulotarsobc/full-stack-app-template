@@ -1,0 +1,4 @@
+interface:
+  display_name: "Início do produto"
+  short_description: "Transformar uma ideia em primeiro fluxo entregável"
+  default_prompt: "Use $product-start. Planeje o primeiro fluxo de reservas de uma sala."

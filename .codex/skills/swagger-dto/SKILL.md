@@ -3,7 +3,7 @@ name: swagger-dto
 description: "Criar e revisar DTOs NestJS e arquivos *.swagger.ts deste projeto, com contratos específicos por finalidade e validação do OpenAPI e dos tipos TypeScript gerados pelo Orval."
 ---
 
-# DTOs e Swagger do Conect Hub
+# DTOs e Swagger
 
 Para revisão sem alterações, use `swagger-reviewer`, definido em
 `.codex/agents/swagger-reviewer.toml`: apenas leitura e relatório na conversa,
@@ -112,11 +112,11 @@ Esses exemplos não anulam as regras acima. Em uma adequação solicitada, separ
   unions, retorno, upload e download. Geração bem-sucedida não prova fidelidade.
   A configuração atual gera enums como unions literais. O gerador não define uma
   fábrica própria de operationId: renomear controller/método pode mudar exports.
-- Execute `pnpm --filter @provedor-conect/api check-types` e as verificações dos
+- Execute `pnpm --filter @fullstack-app/api check-types` e as verificações dos
   consumidores afetados; use `pnpm check-types` se o impacto cruzar workspaces.
   Adicione testes de contrato direcionados quando um risco real justificar.
 - Use o fluxo `OPENAPI_GEN` existente; não teste documentação em produção ou contra
-  IXC/Opa reais. Preserve alterações locais de outros trabalhos.
+  integrações reais. Preserve alterações locais de outros trabalhos.
 - Em revisão sem edição, reporte a evidência e limitações dos artefatos inspecionados.
   Na entrega de mudanças, informe operações/DTOs afetados, impacto no frontend,
   geração e verificações efetivamente executadas, falhas e pendências.

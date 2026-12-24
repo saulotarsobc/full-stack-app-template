@@ -1,0 +1,4 @@
+interface:
+  display_name: "Tempo real"
+  short_description: "Atualizar a interface por eventos autorizados"
+  default_prompt: "Use $realtime. Mostre mudanças de andamento em tempo real."
