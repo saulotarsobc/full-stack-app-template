@@ -2,7 +2,9 @@
   "name": "@fullstack-app/api",
   "version": "0.0.1",
   "description": "",
-  "author": "",
+  "author": {
+    "name": "Saulo Costa"
+  },
   "private": true,
   "license": "UNLICENSED",
   "scripts": {

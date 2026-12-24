@@ -1,6 +1,6 @@
 {
   "name": "@fullstack-app/database",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "Schema Prisma, Prisma Client gerado e migrations TypeORM (fonte de verdade do banco).",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,7 +11,9 @@
     }
   },
   "keywords": [],
-  "author": "",
+  "author": {
+    "name": "Saulo Costa"
+  },
   "license": "ISC",
   "type": "commonjs",
   "scripts": {

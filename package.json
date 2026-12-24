@@ -2,6 +2,9 @@
   "name": "fullstack-app",
   "version": "0.0.1",
   "private": true,
+  "author": {
+    "name": "Saulo Costa"
+  },
   "scripts": {
     "dev": "turbo run dev",
     "dev:api": "turbo run dev --filter=@fullstack-app/api",

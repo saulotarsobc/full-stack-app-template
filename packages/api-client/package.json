@@ -1,6 +1,9 @@
 {
   "name": "@fullstack-app/api-client",
   "version": "0.0.1",
+  "author": {
+    "name": "Saulo Costa"
+  },
   "scripts": {
     "orval": "orval",
     "generate-openapi": "ts-node -r ./scripts/register-paths.js scripts/generate-openapi.ts",
