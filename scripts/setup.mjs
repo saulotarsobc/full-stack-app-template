@@ -44,9 +44,9 @@ async function collect() {
       if (/^(n|não|nao|no)$/i.test(answer)) return false;
       throw new Error("Responda sim ou não.");
     };
-    const database = await enabled("database", "Usar MariaDB?");
+    const database = await enabled("database", "Usar PostgreSQL?");
     const redis = await enabled("redis", "Usar Redis?");
-    const ports = [api, web, ...(database ? ["3333"] : []), ...(redis ? ["6379"] : [])];
+    const ports = [api, web, ...(database ? ["5432"] : []), ...(redis ? ["6379"] : [])];
     if (new Set(ports).size !== ports.length || ports.some((p) => !/^[1-9]\d{0,4}$/.test(p) || Number(p) > 65535))
       throw new Error("As portas devem ser válidas e distintas.");
     return { name, slug, api, web, database, redis };

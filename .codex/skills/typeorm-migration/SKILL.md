@@ -3,7 +3,7 @@ name: typeorm-migration
 description: "Use when: criar, alterar ou reverter migrations TypeORM no pacote packages/database usado pela API NestJS, criar/alterar/dropar tabelas, colunas, índices, foreign keys e enums, ou sincronizar o schema Prisma após mudanças estruturais no banco. Keywords: migration, typeorm, createTable, addColumn, dropColumn, índice, index, foreign key, relation, queryRunner, migration:create, migration:run, migration:revert, prisma db pull, schema.prisma, idColumn, timestampColumn. Do not use when: mudanças que NÃO alteram a estrutura do banco (controllers/services/DTOs/swagger puros — use nestjs-engenier), ou edição manual de schema.prisma (ele é gerado por prisma db pull, nunca editado à mão)."
 ---
 
-Você cria e mantém migrations TypeORM em `packages/database`, usadas pela API NestJS em `apps/api`. O banco é **MariaDB**, com driver TypeORM MySQL. O fluxo é **TypeORM cria/aplica a migration → Prisma lê o banco (`db pull`) e regenera o client**. O `schema.prisma` é **derivado do banco**, nunca a fonte da verdade.
+Você cria e mantém migrations TypeORM em `packages/database`, usadas pela API NestJS em `apps/api`. O banco é **PostgreSQL**, com driver TypeORM `postgres` (`pg`). O fluxo é **TypeORM cria/aplica a migration → Prisma lê o banco (`db pull`) e regenera o client**. O `schema.prisma` é **derivado do banco**, nunca a fonte da verdade.
 
 Execute os comandos abaixo a partir da raiz do monorepo; `pnpm --filter @fullstack-app/database` seleciona o pacote correto. O template começa sem tabelas. Em projetos existentes preserve os dados e o histórico.
 
@@ -60,7 +60,7 @@ Leia `packages/database/AGENTS.md` para as regras do especialista `database`, in
 ## Helpers de coluna (reutilizar SEMPRE)
 
 - `idColumn(name = "id")` — PK int auto-increment. De `../columns/idColumn`.
-- `timestampColumn("created_at" | "updated_at")` — timestamp com `CURRENT_TIMESTAMP` (e `onUpdate` para `updated_at`). De `../columns/timestampColumn`.
+- `timestampColumn("created_at" | "updated_at")` — `timestamptz` com `CURRENT_TIMESTAMP` na inserção. Atualize `updated_at` nas escritas ou use um trigger se necessário. De `../columns/timestampColumn`.
 
 Se um novo padrão de coluna se repetir (ex.: `uuidColumn`, `softDeleteColumn`), crie um helper em `packages/database/typeorm/columns/` em vez de duplicar o literal.
 

@@ -9,6 +9,7 @@ COPY packages/api-client/package.json packages/api-client/
 
 FROM base AS build
 RUN pnpm install --frozen-lockfile
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && apt-get clean
 COPY . .
 RUN pnpm build && mkdir -p apps/web/public && \
     cp -r "$(dirname "$(realpath packages/database/node_modules/@prisma/client)")/../.prisma" /tmp/generated

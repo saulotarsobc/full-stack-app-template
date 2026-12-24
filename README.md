@@ -52,9 +52,12 @@ Copie apenas os `.env.example` necessários para `.env` no mesmo diretório, pre
 | `apps/web/.env` | `NEXT_PUBLIC_API_URL` para alterar o endereço público da API. |
 | `packages/database/.env` | `DATABASE_URL` para os comandos de banco. |
 
-### MariaDB
+### PostgreSQL
 
-Use um banco novo para cada aplicação. A remoção dos modelos do template não altera bancos antigos.
+O Compose local usa a imagem oficial `postgres:18.7-trixie`, porta `5432` em loopback e um volume exclusivo em `/var/lib/postgresql`.
+A conexão de desenvolvimento é `postgresql://dev:dev@127.0.0.1:5432/dev`. Essas credenciais são apenas para uso local.
+Se já tiver arquivos `.env`, confira a URL nos dois workspaces. O assistente preserva os arquivos existentes.
+Use um banco novo para cada aplicação. A troca de imagem não converte dados nem reutiliza volumes de outros bancos.
 O Compose usa volumes por projeto e portas locais. Para executar projetos em paralelo, escolha portas distintas e ajuste as URLs.
 
 1. Execute `docker compose up -d --wait database` e configure `packages/database/.env`.

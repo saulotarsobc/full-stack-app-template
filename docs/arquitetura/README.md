@@ -5,4 +5,4 @@ A API valida as entradas e aplica as regras. Cada resposta recebe `x-request-id`
 
 Durante o build, `packages/database` gera o cliente Prisma localmente. A API fornece os controllers ao gerador OpenAPI. O Orval gera o cliente e a web consome seus tipos. Não faça I/O externo ao construir módulos usados nessa geração.
 
-MariaDB e Redis são opcionais. Ative os módulos somente quando um fluxo depender deles. Decida isolamento, identidade e autorização conforme o produto.
+PostgreSQL e Redis são opcionais. Ative os módulos somente quando um fluxo depender deles. Decida isolamento, identidade e autorização conforme o produto.

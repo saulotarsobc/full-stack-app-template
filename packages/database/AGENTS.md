@@ -3,7 +3,8 @@
 O template começa apenas com generator e datasource. O build gera o Prisma Client sem conexão.
 Use a skill `typeorm-migration` quando uma funcionalidade precisar de dados persistentes.
 
-- Confira o destino de `DATABASE_URL` antes de qualquer escrita. Valide em MariaDB isolado.
+- Confira o destino de `DATABASE_URL` antes de qualquer escrita. Valide em PostgreSQL isolado.
+- Use `timestamptz` para instantes. O helper inicializa `updated_at` na inserção. Atualize o campo explicitamente nas escritas.
 - Uma responsabilidade por migration em `typeorm/migration/`, no máximo uma tabela criada por arquivo.
   Prefira QueryRunner e os helpers de `typeorm/columns/` quando compatíveis.
 - Preserve migrations já aplicadas. Planeje reversão e explique operações com perda de dados.

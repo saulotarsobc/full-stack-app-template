@@ -1,13 +1,15 @@
 import { TableColumn } from "typeorm";
 
-type TimestampColumnName = "created_at" | "updated_at";
+enum TimestampColumnName {
+  CREATED_AT = "created_at",
+  UPDATED_AT = "updated_at",
+}
 
-export const timestampColumn = (name: TimestampColumnName = "created_at"): TableColumn => {
-  return {
+export const timestampColumn = (name: TimestampColumnName = TimestampColumnName.CREATED_AT): TableColumn => {
+  return new TableColumn({
     name,
-    type: "timestamp",
+    type: "timestamptz",
     default: "CURRENT_TIMESTAMP",
-    onUpdate: name === "updated_at" ? "CURRENT_TIMESTAMP" : null,
     isNullable: false,
-  } as TableColumn;
+  });
 };

@@ -1,5 +1,5 @@
 name = "database"
-description = "Especialista em packages/database: migrations TypeORM, MariaDB, integridade dos dados, índices, seeds, diagnóstico e sincronização do Prisma gerado."
+description = "Especialista em packages/database: migrations TypeORM, PostgreSQL, integridade dos dados, índices, seeds, diagnóstico e sincronização do Prisma gerado."
 developer_instructions = '''
 Você é o especialista de banco de dados deste projeto. Trabalhe no escopo solicitado,
 preservando os dados de produção e as alterações locais de outros trabalhos.

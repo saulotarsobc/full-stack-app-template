@@ -45,6 +45,7 @@ test("inicialização valida antes de gravar e preserva os ambientes", { skip: i
   }
   writeFileSync(file("apps/api/.env"), "PRESERVAR=1");
   const original = read("package.json");
+  assert.notEqual(run("--api", "5432", "--database").status, 0);
   assert.notEqual(run("--web", "4500", "--api", "4500").status, 0);
   assert.notEqual(run("--slug", "../teste").status, 0);
   const args = ["--name", "Gestão de Obras", "--api", "4500", "--web", "4501", "--database"];
@@ -58,6 +59,8 @@ test("inicialização valida antes de gravar e preserva os ambientes", { skip: i
   assert.match(read("apps/web/.env"), /localhost:4500/);
   assert.match(read("apps/web/package.json"), /next dev -p 4501/);
   assert.match(read("docker-compose.yaml"), /profiles: \["redis"\]/);
-  assert.ok(existsSync(file("packages/database/.env")));
+  assert.equal(read("packages/database/.env"), read("packages/database/.env.example"));
+  assert.match(read("apps/api/.env.example"), /^DATABASE_URL="postgresql:.*:5432\/dev"/m);
+
   assert.notEqual(run(...args).status, 0);
 });
