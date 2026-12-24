@@ -42,3 +42,8 @@ tsconfig.tsbuildinfo
 *.tsbuildinfo
 deploy.log
 sentinel-build.log
+
+playwright-report/
+test-results/
+.env.*
+!.env.example

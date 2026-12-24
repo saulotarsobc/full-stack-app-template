@@ -1,4 +1,11 @@
 node_modules
 dist
-*.tsbuildinfo
-package-lock.json
+.next
+.turbo
+coverage
+**/next-env.d.ts
+packages/api-client/src/generated
+packages/api-client/openapi.json
+pnpm-lock.yaml
+playwright-report
+test-results

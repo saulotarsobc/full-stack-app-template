@@ -9,34 +9,15 @@ services:
       MARIADB_PASSWORD: dev
       TZ: America/Sao_Paulo
     ports:
-      - "3333:3306"
+      - "127.0.0.1:3333:3306"
     volumes:
       - fullstack-app-database-data:/var/lib/mysql
-    networks:
-      - fullstack-app-network
-    command:
-      [
-        "--default-authentication-plugin=mysql_native_password",
-        "--character-set-server=utf8mb4",
-        "--collation-server=utf8mb4_unicode_ci",
-        "--max_connections=300",
-        "--innodb_buffer_pool_size=512M",
-        "--innodb_log_file_size=256M",
-        "--slow_query_log=1",
-        "--slow_query_log_file=/var/lib/mysql/slow-query.log",
-        "--long_query_time=2",
-      ]
     healthcheck:
       test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -udev -pdev --silent"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 20s
-    deploy:
-      resources:
-        limits:
-          cpus: "2"
-          memory: 2G
 
   redis:
     image: redis:7-alpine
@@ -45,32 +26,16 @@ services:
     environment:
       TZ: America/Sao_Paulo
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     volumes:
       - fullstack-app-redis-data:/data
-    networks:
-      - fullstack-app-network
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 10s
-    deploy:
-      resources:
-        limits:
-          cpus: "1"
-          memory: 512M
-
-networks:
-  fullstack-app-network:
-    name: fullstack-app-network
-    driver: bridge
 
 volumes:
   fullstack-app-database-data:
-    name: fullstack-app-database-data
-    driver: local
   fullstack-app-redis-data:
-    name: fullstack-app-redis-data
-    driver: local

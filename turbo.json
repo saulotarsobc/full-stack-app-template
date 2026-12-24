@@ -1,5 +1,5 @@
 {
-  "$schema": "https://v2-10-4.turborepo.dev/schema.json",
+  "$schema": "https://v2-11-17.turborepo.dev/schema.json",
   "ui": "stream",
   "tasks": {
     "start": {
@@ -10,21 +10,29 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": ["dist/**", "*.tsbuildinfo"]
+      "outputs": ["dist/**", "*.tsbuildinfo"],
+      "env": ["NEXT_PUBLIC_API_URL"]
     },
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "PORT",
+        "CORS_ORIGINS",
+        "ENABLE_DOCUMENTATION",
+        "API_URL",
+        "DATABASE_URL",
+        "REDIS_URL",
+        "NEXT_PUBLIC_API_URL"
+      ]
     },
     "prisma:generate": {
       "dependsOn": ["^prisma:generate"],
       "cache": false
     },
-    "format": {
-      "cache": false
-    },
-    "lint": {
+    "check-types": {
+      "dependsOn": ["^build"],
       "cache": false
     }
   }

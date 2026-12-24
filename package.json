@@ -11,18 +11,30 @@
     "build:web": "turbo run build --filter=@fullstack-app/web",
     "build:api-client": "turbo run build --filter=@fullstack-app/api-client",
     "build:database": "pnpm --filter @fullstack-app/database build",
+    "start": "turbo run start",
     "migrate:up": "pnpm --filter @fullstack-app/database migrate:up",
     "migrate:down": "pnpm --filter @fullstack-app/database migrate:down",
-    "format": "turbo run format",
-    "lint": "turbo run lint",
-    "check-types": "turbo run check-types"
+    "format": "prettier --write \"**/*.{ts,tsx,mjs,cjs,js}\"",
+    "lint": "eslint .",
+    "check-types": "turbo run check-types",
+    "test": "node --test scripts/*.test.mjs && pnpm --filter @fullstack-app/api test",
+    "setup": "node scripts/setup.mjs",
+    "init:app": "node scripts/setup.mjs",
+    "format:check": "prettier --check \"**/*.{ts,tsx,mjs,cjs,js}\"",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "rimraf": "^6.1.6",
     "tsx": "^4.23.16",
     "turbo": "^2.11.17",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "typescript-eslint": "^8.77.0",
+    "prettier": "^3.10.3",
+    "@playwright/test": "^1.66.0"
   },
   "engines": {
     "node": ">=24"
