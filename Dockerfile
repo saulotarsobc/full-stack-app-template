@@ -1,4 +1,4 @@
-FROM node:24-bookworm-slim AS base
+FROM node:26-bookworm-slim AS base
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN npm install -g "$(node -p "require('./package.json').packageManager")"
@@ -20,7 +20,7 @@ COPY --from=build /tmp/generated /tmp/generated
 RUN test -d packages/database/node_modules/@prisma/client && cp -r /tmp/generated "$(dirname "$(realpath packages/database/node_modules/@prisma/client)")/../.prisma" && \
     cd packages/database && node -e "require('@prisma/client')"
 
-FROM node:24-bookworm-slim AS api
+FROM node:26-bookworm-slim AS api
 WORKDIR /app
 ENV NODE_ENV=production PORT=4000
 COPY --from=dependencies /app/ ./
@@ -30,7 +30,7 @@ USER node
 EXPOSE 4000
 CMD ["node", "apps/api/dist/main.js"]
 
-FROM node:24-bookworm-slim AS web
+FROM node:26-bookworm-slim AS web
 WORKDIR /app
 ENV NODE_ENV=production PORT=4001 HOSTNAME=0.0.0.0
 COPY --from=build --chown=node:node /app/apps/web/.next/standalone ./
