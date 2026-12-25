@@ -42,7 +42,7 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "tsconfig-paths-webpack-plugin": "^4.2.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "webpack-node-externals": "^3.0.0"
   }
 }
