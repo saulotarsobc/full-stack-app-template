@@ -6,18 +6,18 @@ Coordene a geração de artefatos e a validação final. Revisores trabalham em 
 
 ## Responsabilidades
 
-| Escopo | Perfil em `.codex/agents/` | Skill em `.codex/skills/` |
-| --- | --- | --- |
-| Início e arquitetura | `architect` | `product-start` |
-| Integrações externas | `integrations` | Guia do provedor em docs/integracoes, se houver |
-| Docker, CI e ambientes | `devops` | Guia em docs/desenvolvimento |
-| Testes e regressão | `qa` | Critérios do fluxo |
-| Revisão em leitura | `reviewer` | Diff e guias do escopo |
-| Regras e critérios de aceite | `business` | `business-rules` |
-| Persistência em `packages/database` | `database` | `typeorm-migration` |
-| API em `apps/api/src` | `nestjs` | `nestjs-engenier` |
-| DTOs, OpenAPI e Orval | `swagger` para implementar, `swagger-reviewer` para revisar | `swagger-dto` |
-| Web em `apps/web` | `nextjs` | `mantine-form`, `mantine-combobox` ou `mantine-custom-components` conforme a tarefa |
+| Escopo                              | Perfil em `.codex/agents/`                                  | Skill em `.codex/skills/`                                                           |
+| ----------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Início e arquitetura                | `architect`                                                 | `product-start`                                                                     |
+| Integrações externas                | `integrations`                                              | Guia do provedor em docs/integracoes, se houver                                     |
+| Docker, CI e ambientes              | `devops`                                                    | Guia em docs/desenvolvimento                                                        |
+| Testes e regressão                  | `qa`                                                        | Critérios do fluxo                                                                  |
+| Revisão em leitura                  | `reviewer`                                                  | Diff e guias do escopo                                                              |
+| Regras e critérios de aceite        | `business`                                                  | `business-rules`                                                                    |
+| Persistência em `packages/database` | `database`                                                  | `typeorm-migration`                                                                 |
+| API em `apps/api/src`               | `nestjs`                                                    | `nestjs-engenier`                                                                   |
+| DTOs, OpenAPI e Orval               | `swagger` para implementar, `swagger-reviewer` para revisar | `swagger-dto`                                                                       |
+| Web em `apps/web`                   | `nextjs`                                                    | `mantine-form`, `mantine-combobox` ou `mantine-custom-components` conforme a tarefa |
 
 Se o perfil não estiver disponível, leia seu TOML e aplique as orientações diretamente.
 Especialistas devolvem dependências ao coordenador. Evite delegação recursiva.
