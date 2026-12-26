@@ -263,7 +263,7 @@ importers:
     devDependencies:
       '@nestjs/cli':
         specifier: ^12.1.0
-        version: 12.1.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(prettier@3.10.3)(ts-loader@9.6.2(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35))
+        version: 12.1.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(prettier@3.10.3)(ts-loader@10.0.0(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35))
       '@nestjs/schematics':
         specifier: ^12.1.0
         version: 12.1.0(chokidar@5.0.0)(prettier@3.10.3)
@@ -280,8 +280,8 @@ importers:
         specifier: ^0.5.21
         version: 0.5.21
       ts-loader:
-        specifier: ^9.6.2
-        version: 9.6.2(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35))
+        specifier: ^10.0.0
+        version: 10.0.0(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35))
       ts-node:
         specifier: ^10.9.2
         version: 10.9.2(@types/node@26.6.12)(typescript@5.9.3)
@@ -3527,10 +3527,6 @@ packages:
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
-  picomatch@4.0.5:
-    resolution: {integrity: sha512-RvwwcruNjI1ncT5xRakeyS9Lf8lcItv34KD+aif+VH9kduAyfYBipGh12274xtenIPZ119/R9BdTBa8gAwSh0A==}
-    engines: {node: '>=12'}
-
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
@@ -3862,10 +3858,6 @@ packages:
     resolution: {integrity: sha512-UjgapumWlbMhkBgzT7Ykc5YXUT46F0iKu8SGXq0bcwP5dz/h0Plj6enJqjz1Zbq2l5WaqYnrVbwWOWMyF3F47g==}
     engines: {node: '>=0.10.0'}
 
-  source-map@0.7.6:
-    resolution: {integrity: sha512-i5uvt8C3ikiWeNZSVZNWcfZPItFQOsYTUAOkcUPGd8DqDy1uOUikjt5dG+uRlwyvR108Fb9DOd4GvXfT0N2/uQ==}
-    engines: {node: '>= 12'}
-
   source-map@0.8.0:
     resolution: {integrity: sha512-d8EqvL+k/SOXCreS/SUzg2ciyHqBBLcN/yuRjFsbvVhHTE2pgei7oAhmPM7kWFbkX6OSMQfUq4KbkF3au9lhYQ==}
     engines: {node: '>= 12'}
@@ -4051,12 +4043,12 @@ packages:
     peerDependencies:
       typescript: '>=4.8.4'
 
-  ts-loader@9.6.2:
-    resolution: {integrity: sha512-R4iuczmtgxvtuI556s+hTZ6/7Ee03VCAk/l/M8LY1OAsUgB7YydsCxkgq9D9pKRaD7GJqUi2u8fp9zZP/ufjKA==}
-    engines: {node: '>=12.0.0'}
+  ts-loader@10.0.0:
+    resolution: {integrity: sha512-yXNA40inaJeU0SIq6/DtbLjNCCAPuPUXXMib0+BoUTKA/i7Nmv+TqNC2ZeJBqxa5Caz/QVhulbt2aHN4BF9hJQ==}
+    engines: {node: '>=22.12.0'}
     peerDependencies:
       loader-utils: '*'
-      typescript: '*'
+      typescript: '>=7.1.2 || >=7.2.0-0'
       webpack: ^4.0.0 || ^5.0.0
     peerDependenciesMeta:
       loader-utils:
@@ -5033,7 +5025,7 @@ snapshots:
       '@tybys/wasm-util': 0.10.4
     optional: true
 
-  '@nestjs/cli@12.1.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(prettier@3.10.3)(ts-loader@9.6.2(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35))':
+  '@nestjs/cli@12.1.0(@rspack/core@2.3.7(@swc/helpers@0.5.24))(@types/node@26.6.12)(prettier@3.10.3)(ts-loader@10.0.0(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35))':
     dependencies:
       '@angular-devkit/core': 22.2.7(chokidar@5.0.0)
       '@angular-devkit/schematics': 22.2.7(chokidar@5.0.0)
@@ -5052,7 +5044,7 @@ snapshots:
       typescript: 6.0.3
     optionalDependencies:
       '@rspack/core': 2.3.7(@swc/helpers@0.5.24)
-      ts-loader: 9.6.2(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35))
+      ts-loader: 10.0.0(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35))
       tsconfig-paths-webpack-plugin: 4.2.0
       webpack: 5.106.2(esbuild@0.28.2)(postcss@8.5.35)
       webpack-node-externals: 3.0.0
@@ -7332,8 +7324,6 @@ snapshots:
 
   picocolors@1.1.1: {}
 
-  picomatch@4.0.5: {}
-
   picomatch@4.0.7: {}
 
   pkg-types@2.3.1:
@@ -7689,8 +7679,6 @@ snapshots:
 
   source-map@0.6.1: {}
 
-  source-map@0.7.6: {}
-
   source-map@0.8.0: {}
 
   split2@4.2.0: {}
@@ -7817,11 +7805,11 @@ snapshots:
     dependencies:
       typescript: 5.9.3
 
-  ts-loader@9.6.2(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35)):
+  ts-loader@10.0.0(typescript@5.9.3)(webpack@5.106.2(esbuild@0.28.2)(postcss@8.5.35)):
     dependencies:
-      chalk: 4.1.2
-      picomatch: 4.0.5
-      source-map: 0.7.6
+      picocolors: 1.1.1
+      picomatch: 4.0.7
+      source-map: 0.8.0
       typescript: 5.9.3
       webpack: 5.106.2(esbuild@0.28.2)(postcss@8.5.35)
 
